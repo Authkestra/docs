@@ -7,6 +7,10 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 This guide will walk you through the fastest way to get a working GitHub OAuth2 login flow using Authkestra. We provide unified integrations for both **Axum** and **Actix-web**.
 
+:::tip[Interactive scaffolding with `ak`]
+Prefer an interactive wizard? Run `ak init` inside an existing Rust project or `ak new my-app` to choose your framework, mode, storage backend, auth methods, and capabilities step by step. See the [CLI (ak) guide](/guides/cli/).
+:::
+
 ## Prerequisites
 
 Add the `authkestra` facade crate to your `Cargo.toml`. The facade re-exports all sub-crates behind feature flags, allowing you to easily opt-in to the framework and identity providers you need.
@@ -16,7 +20,7 @@ Add the `authkestra` facade crate to your `Cargo.toml`. The facade re-exports al
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["axum", "memory", "github"] }
+authkestra = { version = "0.16", features = ["axum", "memory", "github"] }
 tower-cookies = "0.11"
 tokio = { version = "1", features = ["full"] }
 ```
@@ -26,7 +30,7 @@ tokio = { version = "1", features = ["full"] }
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["actix", "macros", "memory", "github"] }
+authkestra = { version = "0.16", features = ["actix", "macros", "memory", "github"] }
 actix-web = "4"
 ```
 
@@ -185,3 +189,58 @@ cargo run -p authkestra --example actix_oauth2_github --all-features
 </Tabs>
 
 With just these few lines of code, your application is now fully equipped to handle OAuth logins, validate responses, and issue secure sessions!
+
+## More scenarios
+
+<Tabs>
+  <TabItem label="MCP Server Agent Guard" icon="seti:rust">
+
+```sh
+cargo add authkestra --features mcp,axum,memory
+```
+
+```rust
+use authkestra::core::auth::ReproofRequirement;
+use authkestra::mcp::{McpRouter, McpSecurityTier, ToolDefinition};
+
+let router = McpRouter::builder(pending_store, execution_store)
+    .tool(ToolDefinition::new(
+        "execute_transfer",
+        schema,
+        McpSecurityTier::human_approved(
+            ["payments:write"],
+            ReproofRequirement::new(300).require_step_up(true),
+            300,
+        ),
+        transfer_handler,
+    ))
+    .build();
+```
+
+See [AI Agents & MCP](/guides/ai-agents/) for full router wiring and error codes.
+
+  </TabItem>
+  <TabItem label="Passkeys & Re-Proof Gating" icon="seti:rust">
+
+```sh
+cargo add authkestra --features axum,memory,webauthn
+```
+
+```rust
+use authkestra::core::auth::ReproofRequirement;
+use authkestra::webauthn::WebAuthnAuthMethod;
+
+let passkeys = WebAuthnAuthMethod::new(webauthn, credential_store);
+
+// Re-proof enrolment gating prevents session-hijack escalation
+let (challenge, enrolment) = passkeys.start_register(
+    &caller_identity,
+    &ReproofRequirement::new(300).require_step_up(true),
+    "alice",
+)?;
+```
+
+See [Passkeys (WebAuthn)](/providers/passkeys/) for full registration and authentication flows.
+
+  </TabItem>
+</Tabs>

@@ -22,7 +22,7 @@ export default defineConfig({
 			head: [
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
 			],
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/marcjazz/authkestra' }],
+			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Authkestra/authkestra' }],
 			components: {
 				PageTitle: './src/components/PageTitle.astro',
 				Hero: './src/components/Hero.astro',
@@ -32,20 +32,16 @@ export default defineConfig({
 			],
 			sidebar: [
 				{
-					label: 'Playground',
-					link: 'https://play.authkestra.com',
-					attrs: { target: '_blank', rel: 'noreferrer' },
-					badge: { text: 'Live', variant: 'tip' },
-				},
-				{
 					label: 'Welcome',
 					items: [
 						{ label: 'Why Authkestra?', slug: 'concepts/architecture' },
+						{ label: 'FAQ & Security Posture', slug: 'concepts/faq' },
 					],
 				},
 				{
 					label: 'Getting Started',
 					items: [
+						{ label: 'CLI (ak)', slug: 'guides/cli' },
 						{ label: 'Quickstart', slug: 'guides/quickstart' },
 						{ label: 'Framework Integration', slug: 'guides/framework-integration' },
 						{ label: 'Wired Endpoints', slug: 'guides/wired-endpoints' },
@@ -98,6 +94,11 @@ export default defineConfig({
 						{ label: 'Typestate Builder Pattern', slug: 'concepts/typestate-builder' },
 						{ label: 'Instrumentation & Tracing', slug: 'advanced/instrumentation' },
 					],
+				},
+				{
+					label: 'Authkestra Vault (akv)',
+					link: 'https://akv.authkestra.com',
+					attrs: { target: '_blank', rel: 'noreferrer' },
 				},
 			],
 		}),

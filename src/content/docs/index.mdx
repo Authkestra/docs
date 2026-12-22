@@ -9,15 +9,25 @@ Authkestra is an embedded identity engine for Rust: authentication and authoriza
 
 Framework support is added through thin adapter crates — `authkestra-axum` and `authkestra-actix` — that translate the engine's types into extractors and middleware for each framework. Everything the engine needs to persist (sessions, OAuth client state, OP tokens) is defined behind storage traits rather than a fixed schema, so you bring your own database and your own user table; Authkestra doesn't have one.
 
-On top of that core, `authkestra-providers` and `authkestra-oidc` supply concrete OAuth2/OIDC providers, and `authkestra-op` lets you run your own OpenID Connect Provider instead of only consuming one.
+On top of that core, `authkestra-providers` and `authkestra-oidc` supply concrete OAuth2/OIDC providers, `authkestra-op` lets you run your own OpenID Connect Provider, and `authkestra-mcp` enforces three-tier tool security for AI agents.
 
 ## Where to start
 
 <CardGrid>
 	<LinkCard
+		title="CLI (ak)"
+		description="Scaffold a project or add features interactively with ak init, ak new, and ak add."
+		href="/guides/cli/"
+	/>
+	<LinkCard
 		title="Quickstart"
-		description="Get a working GitHub OAuth2 login running end to end."
+		description="Wire GitHub OAuth2, MCP tool guards, and Passkeys in Axum or Actix-web."
 		href="/guides/quickstart/"
+	/>
+	<LinkCard
+		title="AI Agents & MCP"
+		description="Three-tier tool security, RFC 8785 parameter binding, and encrypted downstream token vaults."
+		href="/guides/ai-agents/"
 	/>
 	<LinkCard
 		title="Framework Integration"
@@ -25,27 +35,17 @@ On top of that core, `authkestra-providers` and `authkestra-oidc` supply concret
 		href="/guides/framework-integration/"
 	/>
 	<LinkCard
-		title="Authentication Flows"
-		description="Add a specific method: OAuth2, OIDC, passkeys, TOTP, device flow, and more."
-		href="/providers/oauth2/"
-	/>
-	<LinkCard
-		title="Building Servers"
-		description="Run a resource server or your own OpenID Provider (OP)."
-		href="/advanced/resource-server/"
-	/>
-	<LinkCard
 		title="Data & Storage"
 		description="Choose and implement the stores the engine reads and writes."
 		href="/storage/overview/"
 	/>
 	<LinkCard
-		title="Why Authkestra?"
-		description="The design principles behind the typestate builder, stateless OAuth, and the trait-based storage model."
-		href="/concepts/architecture/"
+		title="FAQ & Security Posture"
+		description="Current v0.16 posture, crate dependencies, and when to embed Authkestra."
+		href="/concepts/faq/"
 	/>
 </CardGrid>
 
-## Try it, read it
+## Ecosystem
 
-Try the flows in a live sandbox at [play.authkestra.com](https://play.authkestra.com), or browse the source and open an issue on [GitHub](https://github.com/marcjazz/authkestra).
+Browse the source on [GitHub](https://github.com/Authkestra/authkestra), or try the companion local-first secret manager [Authkestra Vault (akv)](https://akv.authkestra.com).

@@ -25,16 +25,16 @@ Consider building an engine that issues sessions. If you attempt to invoke sessi
 
 ```rust
 use authkestra::Authkestra;
-use authkestra_engine::store::memory::MemoryStore;
-use authkestra_engine::{OAuth2Flow, SessionStore};
-use authkestra_providers::github::GithubProvider;
+use authkestra::core::{OAuth2Flow, SessionStore};
+use authkestra::providers::github::GithubProvider;
+use authkestra::store::memory::MemoryStore;
 use std::sync::Arc;
 
 // 1. Initialize a Provider
 let github_provider = GithubProvider::new(
-    "CLIENT_ID".to_string(), 
-    "SECRET".to_string(), 
-    "URI".to_string()
+    "CLIENT_ID".to_string(),
+    "SECRET".to_string(),
+    "URI".to_string(),
 );
 
 let session_store: Arc<dyn SessionStore> = Arc::new(MemoryStore::default());
@@ -46,6 +46,29 @@ let auth_engine = Authkestra::builder()
     .session_store(session_store)
     .build();
 ```
+
+### Example: Compile-time `error[E0599]` diagnostic
+
+Omitting `.jwt_secret(&token_secret)?` leaves the token-manager slot as `Missing`. Calling `issue_token()` is rejected by `rustc` before your binary ever runs:
+
+```rust
+let engine = Authkestra::builder()
+    .provider(OAuth2Flow::new(github))
+    // .jwt_secret(&token_secret)?  <-- omitted
+    .build();
+
+// Requires Engine<S, Configured<Arc<TokenManager>>>
+let token = engine.issue_token(&identity)?;
+```
+
+```text
+error[E0599]: no method named `issue_token` found for struct
+  `Engine<Missing, Missing>` in the current scope
+note: the method is implemented for
+  `Engine<S, Configured<Arc<TokenManager>>>`
+```
+
+Supplying `.jwt_secret(&token_secret)?` transitions `T` to `Configured<Arc<TokenManager>>` and unlocks `issue_token()`.
 
 The typestate lives in the two generic parameters of `Engine<S, T>` — the session-store slot and
 the token-manager slot — each of which is either `Missing` or `Configured<_>`. The aliases
