@@ -217,7 +217,7 @@ let router = McpRouter::builder(pending_store, execution_store)
     .build();
 ```
 
-See [AI Agents & MCP](/guides/ai-agents/) for full router wiring and error codes.
+See [AI Agents & MCP](/guides/ai-agents/) for security tiers, JCS parameter binding, and JSON-RPC error codes, or scaffold a wired Axum MCP server with `ak new --cap mcp` ([CLI reference](/guides/cli/)).
 
   </TabItem>
   <TabItem label="Passkeys & Re-Proof Gating" icon="seti:rust">
@@ -227,17 +227,18 @@ cargo add authkestra --features axum,memory,webauthn
 ```
 
 ```rust
-use authkestra::core::auth::ReproofRequirement;
+use authkestra::core::auth::{AuthMethod, ReproofRequirement};
 use authkestra::webauthn::WebAuthnAuthMethod;
 
 let passkeys = WebAuthnAuthMethod::new(webauthn, credential_store);
 
-// Re-proof enrolment gating prevents session-hijack escalation
-let (challenge, enrolment) = passkeys.start_register(
-    &caller_identity,
-    &ReproofRequirement::new(300).require_step_up(true),
-    "alice",
-)?;
+// Re-proof enrolment gating prevents session-hijack escalation.
+// Require step-up only once the user already has a passkey enrolled so first-time
+// enrolment from a freshly authenticated session succeeds.
+let gate = ReproofRequirement::new(300)
+    .require_step_up(passkeys.has_enrolled(&caller_identity.external_id).await?);
+
+let (challenge, enrolment) = passkeys.start_register(&caller_identity, &gate, "alice")?;
 ```
 
 See [Passkeys (WebAuthn)](/providers/passkeys/) for full registration and authentication flows.

@@ -74,6 +74,7 @@ It returns a structured step-up elicitation challenge (`approval_id`, `challenge
 | `-32002` | `Unauthorized` | Missing or invalid bearer / DPoP token. |
 | `-32003` | `ParameterMismatch` | Recomputed JCS argument digest differs from the passkey-approved digest. |
 | `-32004` | `TokenReplayOrExpired` | Single-use proof was already consumed via `AtomicConsume` or has expired. |
+| `-32602` | `InvalidArguments` | Arguments failed JCS round-trip validation (e.g. `{"x":1}` changed to `{"x":-0.0}`); the router consumes the execution token before this check, so the token is also spent. |
 
 ### Core guarantees
 

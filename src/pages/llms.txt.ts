@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 
-const LLMS_TXT = `# Authkestra (v0.15)
+const LLMS_TXT = `# Authkestra (v0.16)
 
 > Authkestra is a modular, framework-agnostic authentication and authorization orchestration engine for Rust. It combines an OAuth2/OIDC client, stateless/stateful session orchestrator, passwordless & MFA engine (Passkeys/WebAuthn, TOTP, Magic Links, Email/SMS OTP, Recovery Codes, Re-proof gating), Resource Server (JWT/JWKS/DPoP/mTLS/RFC 9470 step-up), OpenID Connect Provider (OP with RFC 8693 Token Exchange & Device Flow), Model Context Protocol (MCP) tool security (\`authkestra-mcp\`), Device-Bound Signatures (\`authkestra-devsig\`), AWS Cedar Policy Engine (\`authkestra-policy\`), and OpenID Shared Signals / CAEP receiver (\`authkestra-ssf\`) behind a compile-time safe Typestate Builder (\`Authkestra::builder()\`).
 
 ## Critical Rules for AI Coding Assistants
 
-- **Target Version**: \`authkestra = "0.15"\`.
+- **Target Version**: \`authkestra = "0.16"\`.
 - **RFC-001 Architecture Consolidation**: \`authkestra-core\`, \`authkestra-flow\`, \`authkestra-token\`, and \`authkestra-session\` no longer exist: they were merged into \`authkestra-engine\` (re-exported via \`authkestra::core\` and \`authkestra::store\`).
 - **Removed Facade Features**: There is NO \`session\` or \`token\` feature on \`authkestra\` or \`authkestra-engine\`. Session and token machinery are always compiled into \`authkestra-engine\`. Pick a storage backend feature instead: \`memory\`, \`redis\`, \`sql-postgres\`, \`sql-mysql\`, or \`sql-sqlite\`. Use \`webauthn\` (not \`passkeys\`) for passkey support.
 - **TLS Backend**: \`rustls-aws-lc-rs\` is enabled by default. If using \`default-features = false\` with \`rustls-no-provider\`, you MUST install a \`rustls::crypto::CryptoProvider\` before constructing any Authkestra client or \`reqwest\` will panic at runtime.
@@ -31,6 +31,8 @@ const LLMS_TXT = `# Authkestra (v0.15)
 - [Quickstart](https://docs.authkestra.com/guides/quickstart/): Working GitHub OAuth2 login in Axum and Actix-web.
 - [Framework Integration](https://docs.authkestra.com/guides/framework-integration/): \`AuthSession\`, \`AuthToken\`, \`AxumExt\`, \`AxumStatelessExt\`, \`ActixExt\`, and \`ActixStatelessExt\`.
 - [Wired Endpoints](https://docs.authkestra.com/guides/wired-endpoints/): Automatic vs. manual route wiring for \`/auth/login/{provider}\`, \`/auth/callback/{provider}\`, and \`/auth/logout\`.
+- [CLI (ak)](https://docs.authkestra.com/guides/cli/): Interactive scaffolder (\`ak init\`, \`ak new\`, \`ak add\`, \`ak features\`).
+- [FAQ & Security Posture](https://docs.authkestra.com/concepts/faq/): Cryptographic dependencies, pre-1.0 posture, MCP error codes, and architectural fit.
 - [AI Coding Assistants & Agent Auth](https://docs.authkestra.com/guides/ai-agents/): Using \`llms.txt\`, \`Authkestra/skills\`, and securing AI agents & MCP servers with \`authkestra-mcp\` (\`McpRouter\`, \`McpSecurityTier\`, RFC 8785 JCS parameter-bound step-up approval, and AES-256-GCM \`EncryptedKvTokenVault\`).
 
 ## Authentication Flows
