@@ -5,6 +5,8 @@ const PAGE_ORDER = [
 	'index',
 	'concepts/architecture',
 	'concepts/typestate-builder',
+	'concepts/faq',
+	'guides/cli',
 	'guides/quickstart',
 	'guides/framework-integration',
 	'guides/wired-endpoints',
@@ -58,7 +60,7 @@ export const GET: APIRoute = async () => {
 	];
 
 	const sections: string[] = [
-		'# Authkestra Complete Documentation Corpus (v0.15)',
+		'# Authkestra Complete Documentation Corpus (v0.16)',
 		'',
 		'> Source: https://docs.authkestra.com | Index: https://docs.authkestra.com/llms.txt | Crate: https://crates.io/crates/authkestra | Skills: https://github.com/Authkestra/skills',
 		'',
