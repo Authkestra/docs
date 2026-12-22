@@ -48,7 +48,7 @@ Enable the `mcp` feature on the `authkestra` facade crate (or depend on `authkes
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["axum", "mcp", "memory"] }
+authkestra = { version = "0.16", features = ["axum", "mcp", "memory"] }
 ```
 
 ### Three Composable Security Tiers (`McpSecurityTier`)
@@ -58,7 +58,28 @@ Register tools on `McpRouter::builder()` with per-tool security policies (unveri
 - **`McpSecurityTier::HumanApproved { required_scopes, reproof, approval_ttl_secs }`**: Requires both scope validation and a single-use cryptographic step-up human approval bound to the exact tool name and canonicalized arguments.
 
 ### RFC 8785 JCS Cryptographic Parameter Binding
-When an agent invokes a `HumanApproved` tool without an execution proof, `authkestra-mcp` canonicalizes the JSON arguments per **RFC 8785 (JCS)** and computes a deterministic SHA-256 digest over `(session_id, tool_name, jcs_canonical_arguments, expires_at)`. It returns a `-32042` step-up elicitation challenge (`approval_id`, `challenge_digest`, `verification_url`). Once the human user approves the challenge with a fresh proof (`ReproofRequirement` + [Passkey](/providers/passkeys/), [TOTP](/providers/totp/), or [Device Signature](/providers/device-signatures/)), `authkestra-mcp` mints a single-use execution token consumed atomically via `AtomicConsume`. Mutating a single tool parameter (e.g., changing `amount: 50` to `amount: 5000`) deterministically invalidates the approval.
+When an agent invokes a `HumanApproved` tool without an execution proof, `authkestra-mcp` canonicalizes the JSON arguments per **RFC 8785 (JCS)** and computes a lowercase 64-character hex SHA-256 digest over:
+
+```text
+SHA-256(session_id:tool_name:JCS(args):expires_at)
+```
+
+It returns a structured step-up elicitation challenge (`approval_id`, `challenge_digest`, `verification_url`). Once the human user approves the challenge with a fresh proof (`ReproofRequirement` + [Passkey](/providers/passkeys/), [TOTP](/providers/totp/), or [Device Signature](/providers/device-signatures/)), `authkestra-mcp` mints a single-use execution token consumed atomically via `AtomicConsume`. Mutating a single tool parameter (e.g., changing `amount: 250` to `amount: 25000`) deterministically invalidates the approval.
+
+### JSON-RPC error codes
+
+| Code | Variant | Meaning |
+| :--- | :--- | :--- |
+| `-32001` | `StepUpRequired` | No approved execution proof exists for this `HumanApproved` call. |
+| `-32002` | `Unauthorized` | Missing or invalid bearer / DPoP token. |
+| `-32003` | `ParameterMismatch` | Recomputed JCS argument digest differs from the passkey-approved digest. |
+| `-32004` | `TokenReplayOrExpired` | Single-use proof was already consumed via `AtomicConsume` or has expired. |
+
+### Core guarantees
+
+- **Arguments cannot drift**: approval binds the exact RFC 8785 canonical JSON digest.
+- **Secrets stay off the model**: downstream API keys and refresh tokens sit in an AES-256-GCM encrypted vault, resolved only inside tool handlers.
+- **Miswiring fails to compile**: a missing token manager or session store is a `rustc` error before deployment, not a runtime panic.
 
 ### Zero-Trust Downstream Token Vault (`EncryptedKvTokenVault`)
 Never expose long-lived OAuth refresh tokens or third-party API keys inside an LLM's context window. `EncryptedKvTokenVault` encrypts downstream provider tokens at rest in your `KvStore` using **AES-256-GCM** with AAD subject/provider binding (`{subject_id}:{provider_id}`), and `ToolContext::downstream_token("github")` resolves scoped tokens on behalf of the authenticated `Identity` inside your tool handler.
