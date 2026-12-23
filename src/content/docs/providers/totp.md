@@ -11,7 +11,7 @@ To use TOTP, enable the `totp` feature in your `Cargo.toml`:
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["totp"] }
+authkestra = { version = "0.16", features = ["totp"] }
 ```
 
 ## Configuration
@@ -40,7 +40,7 @@ By registering it this way, the Engine will automatically block any attempt to u
 
 ## Registering a Device (Re-Proof Gated)
 
-To enroll a user, keep a reference to your `TotpAuthMethod` and call `register_totp`. Like Passkeys and Recovery Codes, TOTP enrolment is gated by [`ReproofRequirement`](/providers/passwordless/#re-proof-gating-reproofrequirement) so a stale session cannot silently enrol a second factor, and the account ID is taken directly from `identity.external_id`:
+To enroll a user, keep a reference to your `TotpAuthMethod` and call `register_totp`. Like Passkeys and Recovery Codes, TOTP enrolment is gated by [`ReproofRequirement`](/providers/reproof-gating/#re-proof-gating-reproofrequirement) so a stale session cannot silently enrol a second factor, and the account ID is taken directly from `identity.external_id`:
 
 ```rust
 use authkestra_engine::auth::{AuthMethod, ReproofRequirement};

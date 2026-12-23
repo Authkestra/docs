@@ -35,16 +35,16 @@ side of that exchange.
   registered error codes (`invalid_request`, `invalid_key`, `invalid_issuer`,
   `invalid_audience`, `authentication_failed`, `access_denied`).
 - **Production HTTP Push Receiver Routes:** Dedicated endpoints mounted at `POST /.well-known/ssf/events` and `POST /ssf/events` in `authkestra-axum` and `authkestra-actix` (via the `ssf` feature).
-- **Automated Session Revocation:** Built-in `SessionRevocationHandler` implementing `SsfEventHandler` that automatically invalidates active user and agent sessions in your `SessionStore` upon receiving `SessionRevoked` or `CredentialChange` events.
+- **Automated Session Revocation:** Built-in `SessionRevocationHandler` implementing `SetHandler` (also matched by the blanket alias `SsfEventHandler: SetHandler`) that invalidates active user and agent sessions in your `SessionStore` upon receiving `SessionRevoked` or `CredentialChange` events.
 
 ## Setting up a receiver with automatic session revocation
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["ssf", "axum", "memory"] }
+authkestra = { version = "0.16", features = ["ssf", "axum", "memory"] }
 # or crate directly:
-authkestra-ssf = "0.15"
-jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+authkestra-ssf = "0.16"
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 ```
 
 ```rust

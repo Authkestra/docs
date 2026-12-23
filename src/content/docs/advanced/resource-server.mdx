@@ -18,9 +18,9 @@ Like the OP Server, the Resource Server is an advanced component and is not incl
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["axum", "resource"] }
+authkestra = { version = "0.16", features = ["axum", "resource"] }
 # Or if using Actix:
-# authkestra = { version = "0.15", features = ["actix", "resource"] }
+# authkestra = { version = "0.16", features = ["actix", "resource"] }
 ```
 
 ### TLS Backend Selection
@@ -29,7 +29,7 @@ Outbound HTTP requests for JWKS discovery require a TLS backend. Authkestra enab
 
 ```toml
 [dependencies]
-authkestra-resource = { version = "0.15", default-features = false, features = ["rustls-no-provider"] }
+authkestra-resource = { version = "0.16", default-features = false, features = ["rustls-no-provider"] }
 ```
 
 ## Building with Authkestra Guard

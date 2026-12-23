@@ -3,10 +3,13 @@ title: Stateless OAuth2
 description: Configuring Stateless OAuth with Authkestra.
 ---
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import StatelessOAuthDiagram from '../../../components/diagrams/StatelessOAuthDiagram.astro';
 
 By default, OAuth2 logins can create a server-side session. However, Authkestra allows you to build a strictly **stateless** flow where authentication results in a signed JWT (JSON Web Token).
 
 "Stateless" means that the entire flow can be completed *without* using a session store.
+
+<StatelessOAuthDiagram />
 
 ## The OAuth2 Standard
 
@@ -18,7 +21,7 @@ If you are using multiple OAuth providers (e.g., GitHub and Google), enable thei
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["axum", "github", "google"] }
+authkestra = { version = "0.16", features = ["axum", "github", "google"] }
 ```
 
 ## Stateless Engine Configuration
@@ -43,9 +46,13 @@ let auth_engine = Authkestra::builder()
         "GOOGLE_CLIENT_SECRET".into(),
         "http://localhost:3000/auth/callback/google".into(),
     )))
-    .jwt_secret(b"your-256-bit-secret-key-at-least-32-bytes-long")
+    .jwt_secret(b"your-256-bit-secret-key-at-least-32-bytes-long")?
     .build();
 ```
+
+:::note[`v0.16+` fallible `jwt_secret`]
+Because `jsonwebtoken 12` rejects empty HMAC keys, `.jwt_secret(...)` returns `Result<..., AuthError>`. Propagate the error with `?` (or handle it) before calling `.build()`. See [Upgrading to v0.16](/guides/upgrading/).
+:::
 
 A runnable version of this setup lives in the repository:
 

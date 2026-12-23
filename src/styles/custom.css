@@ -56,18 +56,18 @@
 
   /* Starlight's five semantic hues (blue/purple/green/orange/red) were left
      unmapped by the initial retheme, so asides and badges still rendered
-     Starlight's stock palette — a blue "Note" aside, and worse, a genuinely
-     purple "Live" badge on the Playground link, a colour that appears
-     nowhere else in this system and clashes with rust. Blue, green and red
-     map straight onto this system's info/success/danger verdict hues.
-     Orange maps to the *yellow* warning family, not rust: DESIGN.md pushes
-     warning to a true yellow (hue 48) specifically so it can't be misread
-     as "the accent, slightly off", and routing Caution asides to rust would
-     do exactly that. Purple is the one hue that becomes rust — a Tip aside
-     (and the `variant: tip` badge Starlight renders for that "Live" link)
-     is the one place in docs prose where the accent legitimately earns its
-     keep (DESIGN.md §2, rule 1: at most one orange element per region, and
-     a Tip is that region's one).
+     Starlight's stock palette — a blue "Note" aside, and a purple
+     "tip" badge colour that appears nowhere else in this system and clashes
+     with rust. Blue, green and red map straight onto this system's
+     info/success/danger verdict hues. Orange maps to the *yellow* warning
+     family, not rust: DESIGN.md pushes warning to a true yellow (hue 48)
+     specifically so it can't be misread as "the accent, slightly off", and
+     routing Caution asides to rust would do exactly that. Purple is the one
+     hue that becomes rust — a Tip aside (and the `variant: tip` badge
+     Starlight renders for the `New` sidebar badge) is the one place in docs
+     prose where the accent legitimately earns its keep (DESIGN.md §2,
+     rule 1: at most one orange element per region, and a Tip is that
+     region's one).
 
      Each triple keeps Starlight's own dark-mode convention (see
      node_modules/@astrojs/starlight/style/props.css): `-low` is a dark,
@@ -227,4 +227,48 @@ mobile-starlight-toc a[aria-current='true'] {
 }
 .sl-markdown-content a:hover:not(:where(.not-content *)) {
   color: hsl(var(--ak-rust-300));
+}
+
+/* Inline SVG architecture and protocol diagrams */
+figure.ak-diagram {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background-color: hsl(var(--card));
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--ak-radius-xl);
+  overflow-x: auto;
+}
+
+figure.ak-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 560px;
+  font-family: var(--ak-font-sans);
+}
+
+figure.ak-diagram figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--ak-text-xs);
+  color: hsl(var(--muted-foreground));
+  line-height: 1.5;
+}
+
+/* Collapsible legacy migration blocks */
+.sl-markdown-content details {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  background-color: hsl(var(--card));
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--radius);
+}
+
+.sl-markdown-content details summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+
+.sl-markdown-content details[open] summary {
+  margin-bottom: 0.75rem;
 }

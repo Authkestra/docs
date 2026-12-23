@@ -1,49 +1,91 @@
 ---
-title: OP SQL Store
-description: Opinionated SQL relational persistence for building an OpenID Provider (OP).
+title: SQL Stores
+description: SQLx-backed relational stores for OpenID Provider tables, MFA credentials, and device-signature replay protection.
 ---
 
-If you are building an OpenID Provider (OP) using `authkestra-op`, you can implement the storage traits (`ClientStore`, `AuthorizationCodeStore`, `RefreshTokenStore`, and `DeviceCodeStore`) however you prefer.
+Authkestra ships three SQLx-backed stores across PostgreSQL, MySQL, and SQLite. Every store provides an idempotent `migrate()` method you call once at startup, or you can manage the tables yourself with `sqlx-cli` or `refinery`.
 
-However, to simplify building OPs, Authkestra provides a batteries-included **native SQL** implementation in a separate crate: `authkestra_store_sqlx::SqlxOpStore`. It lives outside `authkestra-op` so that core has zero `sqlx` dependency — you only pull in `sqlx` (and its Postgres/MySQL/SQLite driver) if you actually want SQL-backed storage.
+## Credential store (`SqlxCredentialStore`)
 
-## Opinionated Relational Schema
-
-Unlike a generic [KV store](/storage/kv-store) that would store opaque JSON blobs, `SqlxOpStore` provides highly opinionated, normalized SQL tables with proper relational foreign keys, `ON DELETE CASCADE` constraints, and strictly defined columns (like `client_id`, `scopes`, `expires_at`).
-
-This allows you to easily query your OAuth clients, see exactly which users have active refresh tokens, and manage authorization codes directly via standard SQL queries in your dashboard or admin tools.
-
-## Enabling the Feature
-
-To use it, add the `authkestra-store-sqlx` crate and enable the feature for the backend you want:
+`SqlxCredentialStore` lives in `authkestra-engine` (re-exported at `authkestra::store::sql::SqlxCredentialStore`) and implements `CredentialStore` for Passkeys, TOTP (including atomic `claim_totp_step`), and Recovery Codes. The default table name is `ak_credentials`.
 
 ```toml
 [dependencies]
-authkestra-store-sqlx = { version = "0.15", features = ["postgres"] }
+authkestra = { version = "0.16", features = ["sql-postgres", "webauthn", "totp"] }
+# or sql-mysql, sql-sqlite
+```
+
+```rust
+use authkestra::store::sql::SqlxCredentialStore;
+use sqlx::postgres::PgPoolOptions;
+
+let pool = PgPoolOptions::new().connect("postgres://user:pass@localhost/db").await?;
+
+let cred_store = SqlxCredentialStore::<sqlx::Postgres>::new(pool.clone());
+// Or use a custom table name:
+// let cred_store = SqlxCredentialStore::<sqlx::Postgres>::with_table_name(pool.clone(), "my_credentials".into());
+
+cred_store.migrate().await?;
+```
+
+## Device-signature replay store (`SqlxReplayStore`)
+
+Added in `v0.16.1`, `SqlxReplayStore` lives in `authkestra-store-sqlx` behind the `devsig` feature. It implements `authkestra_devsig::ReplayStore` using a single `authkestra_devsig_replay` table so multiple verifier instances share `jti` replay state across restarts.
+
+```toml
+[dependencies]
+authkestra-store-sqlx = { version = "0.16", features = ["devsig", "postgres"] }
 # or mysql, sqlite
 ```
 
-## Setup Differences (SQL Store vs KV Store)
+```rust
+use authkestra_store_sqlx::SqlxReplayStore;
+use std::sync::Arc;
 
-The generic KV store creates a single `authkestra_kv` table; `SqlxOpStore` instead owns a set of
-normalized tables with foreign keys between them. Neither runs its migration for you on
-connection — both expose an idempotent `migrate()` you call once at startup.
+let replay_store = SqlxReplayStore::<sqlx::Postgres>::new(pool.clone());
+replay_store.migrate().await?;
 
-If you would rather manage the OP schema with your own migration runner (`sqlx-cli`, `refinery`,
-or hand-written SQL), skip `migrate()` and create the tables yourself; the store issues plain
-queries against them and does not track a migration version of its own.
+// Pass Arc::new(replay_store) to DevSig::builder().replay_store(...)
+// Periodically prune expired rows:
+let deleted: u64 = replay_store.cleanup_expired().await?;
+```
 
-### Upgrading a hand-managed schema to `authkestra-op` 0.7
+## OpenID Provider store (`SqlxOpStore`)
 
-0.7 added RFC 9449 DPoP refresh-token continuity and RFC 7523 `private_key_jwt` client
-authentication, which need three new, nullable columns **and one new table** (`oauth_dpop_jti`,
-which backs DPoP proof replay tracking per RFC 9449 §11.1 — without it every DPoP request is
-refused). `SqlxOpStore`'s `find_client` and
-`store_token` reference these columns unconditionally — **not** only when you call `migrate()` —
-so if you provision the schema yourself, upgrading to 0.7 without adding them breaks every
-token request against your existing tables. If you call `migrate()`, it adds them for you
-(idempotently, safe to run against a pre-0.7 database); this section is only for a schema you
-create and evolve outside of it.
+`SqlxOpStore` lives in the satellite crate `authkestra-store-sqlx` so `authkestra-op` carries zero `sqlx` dependency. It implements `ClientStore`, `AuthorizationCodeStore`, `RefreshTokenStore`, and `DeviceCodeStore` over normalized relational tables with foreign keys and `ON DELETE CASCADE` constraints, plus `begin_tx()` for composing OP writes with your own application SQL transaction.
+
+```toml
+[dependencies]
+authkestra-store-sqlx = { version = "0.16", features = ["postgres"] }
+# or mysql, sqlite
+```
+
+### Initialization and migration
+
+```rust
+use authkestra_store_sqlx::SqlxOpStore;
+use sqlx::postgres::PgPoolOptions;
+
+let pool = PgPoolOptions::new().connect("postgres://user:pass@localhost/db").await?;
+
+let op_store = SqlxOpStore::new(pool);
+
+// Create the OP tables if they do not already exist. Idempotent.
+op_store.migrate().await?;
+```
+
+Pass `op_store` to `Op::builder().store(...)` (see [OpenID Provider (OP) Server](/advanced/op-server)). A runnable example lives in the repository:
+
+```bash
+cargo run -p authkestra --example axum_op_server_sqlx --all-features
+```
+
+`SqlxOpStore::migrate()` does not track a schema version table of its own; it executes plain idempotent DDL statements. If you manage migrations manually, skip `migrate()` and maintain the tables yourself.
+
+<details>
+<summary>Legacy: Upgrading a hand-managed schema from pre-0.7</summary>
+
+`authkestra-op` `0.7` added RFC 9449 DPoP refresh-token continuity and RFC 7523 `private_key_jwt` client authentication, requiring three nullable columns and one new table (`oauth_dpop_jti`). `SqlxOpStore::find_client` and `store_token` query these columns unconditionally. Calling `migrate()` adds them idempotently; apply the statements below only if you manage the schema manually.
 
 ```sql
 -- Postgres
@@ -59,9 +101,14 @@ ALTER TABLE authkestra_oauth_clients ADD COLUMN token_endpoint_auth_method TEXT;
 ALTER TABLE authkestra_oauth_clients ADD COLUMN jwks TEXT;
 ```
 
-The replay table has no foreign key to `oauth_clients`: a DPoP `jti` is client-generated and
-checked before the grant is dispatched, so it is not owned by a client row and must not be
-cascade-deleted with one.
+```sql
+-- MySQL (no ADD COLUMN IF NOT EXISTS across commonly-deployed versions)
+ALTER TABLE authkestra_oauth_refresh_tokens ADD COLUMN jkt VARCHAR(255);
+ALTER TABLE authkestra_oauth_clients ADD COLUMN token_endpoint_auth_method JSON;
+ALTER TABLE authkestra_oauth_clients ADD COLUMN jwks JSON;
+```
+
+The replay table has no foreign key to `oauth_clients` because a DPoP `jti` is checked before grant dispatch:
 
 ```sql
 -- Postgres
@@ -76,83 +123,21 @@ CREATE TABLE IF NOT EXISTS authkestra_oauth_dpop_jti (
     expires_at DATETIME NOT NULL
 );
 
--- MySQL: DATETIME(3), not DATETIME. MySQL rounds a plain DATETIME to whole
--- seconds, which would both hold a jti past its window and make the
--- expired-row reclaim compare against a rounded value.
+-- MySQL: DATETIME(3) prevents rounding to whole seconds.
 CREATE TABLE IF NOT EXISTS authkestra_oauth_dpop_jti (
     jti VARCHAR(255) PRIMARY KEY,
     expires_at DATETIME(3) NOT NULL
 );
 ```
 
-Rows are self-expiring in the logical sense — a `jti` whose `expires_at` has passed is reclaimed
-in place by the next proof that happens to reuse it — but nothing sweeps the table, so a busy OP
-accumulates one row per distinct proof. Prune it on whatever schedule suits you:
-`DELETE FROM ... WHERE expires_at <= now()`. Deleting a not-yet-expired row re-opens the replay
-window for that proof's remaining lifetime.
+Prune expired rows periodically with `DELETE FROM ... WHERE expires_at <= now()`.
 
-```sql
--- MySQL (no ADD COLUMN IF NOT EXISTS across commonly-deployed versions — same caveat as SQLite)
-ALTER TABLE authkestra_oauth_refresh_tokens ADD COLUMN jkt VARCHAR(255);
-ALTER TABLE authkestra_oauth_clients ADD COLUMN token_endpoint_auth_method JSON;
-ALTER TABLE authkestra_oauth_clients ADD COLUMN jwks JSON;
-```
-
-All three columns are nullable and additive: existing rows simply have `NULL` in them, read back
-as `jkt: None` / `token_endpoint_auth_method: None` / `jwks: None`, exactly as if the client or
-refresh token predates this release.
-
-**`token_endpoint_auth_method` and `jwks` hold JSON, not bare text.** `find_client` decodes both
-through `sqlx`'s `Json` type and — deliberately — returns a storage error rather than silently
-falling back to `None` when a non-`NULL` value fails to decode, because `None` means "no client
-authentication configured". On Postgres and MySQL the `JSONB`/`JSON` column type rejects a
-malformed value at `INSERT` time; on SQLite the column is plain `TEXT` and will accept anything,
-so the mistake only surfaces later, as a `500` on every authorize and token request for that
-client.
-
-`token_endpoint_auth_method` is a JSON **string**, so it must carry its quotes, and its value is
-one of `"client_secret_basic"`, `"client_secret_post"`, `"private_key_jwt"`, or `"none"`:
+`token_endpoint_auth_method` and `jwks` store JSON, not bare strings. `find_client` rejects invalid non-`NULL` values instead of falling back to `None`:
 
 ```sql
 -- correct
 UPDATE authkestra_oauth_clients SET token_endpoint_auth_method = '"private_key_jwt"' WHERE client_id = 'my-client';
--- WRONG: not valid JSON — every lookup of this client now fails with a storage error
-UPDATE authkestra_oauth_clients SET token_endpoint_auth_method = 'private_key_jwt' WHERE client_id = 'my-client';
--- WRONG: valid JSON, but not a method this release models — also a storage error, by design
-UPDATE authkestra_oauth_clients SET token_endpoint_auth_method = '"client_secret_jwt"' WHERE client_id = 'my-client';
-```
-
-`jwks` is the client's JWK Set **object**, exactly as RFC 7517 §5 defines it — `{"keys": [ ... ]}`,
-not a bare array and not a URL:
-
-```sql
--- correct
 UPDATE authkestra_oauth_clients SET jwks = '{"keys":[{"kty":"EC","crv":"P-256","x":"...","y":"...","kid":"k1"}]}' WHERE client_id = 'my-client';
--- WRONG: bare array, missing the "keys" wrapper
-UPDATE authkestra_oauth_clients SET jwks = '[{"kty":"EC","crv":"P-256","x":"...","y":"..."}]' WHERE client_id = 'my-client';
 ```
 
-### Initialization & Migration
-
-Once connected to your pool, initialize the store and run the built-in migration:
-
-```rust
-use authkestra_store_sqlx::SqlxOpStore;
-use sqlx::postgres::PgPoolOptions;
-
-let pool = PgPoolOptions::new().connect("postgres://user:pass@localhost/db").await?;
-
-// Initialize the store
-let op_store = SqlxOpStore::new(pool);
-
-// Create the OP tables if they do not already exist. Idempotent.
-op_store.migrate().await?;
-```
-
-You then pass this `op_store` to `Op::builder().store(...)` (see
-[`authkestra_op::OpBuilder`](/advanced/op-server)) for client, code, and token storage. A
-runnable version lives in the repository:
-
-```bash
-cargo run -p authkestra --example axum_op_server_sqlx --all-features
-```
+</details>

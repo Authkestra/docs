@@ -1,0 +1,73 @@
+---
+title: Typestate Builder Pattern
+description: How Engine<S, T> encodes required dependencies in the Rust type system.
+---
+
+import TypestateDiagram from '../../../components/diagrams/TypestateDiagram.astro';
+
+`Authkestra::builder()` encodes required configuration in the type system so invalid auth wiring fails at `cargo check` instead of failing at runtime.
+
+:::tip[Authkestra is an alias]
+In the `authkestra` facade crate, `Authkestra` is a type alias for `authkestra_engine::Engine`. `Authkestra::builder()` and `Engine::builder()` are identical.
+:::
+
+## State transitions
+
+The builder carries two generic parameters on `Engine<S, T>`: the session-store slot (`S`) and the token-manager slot (`T`). Both start as `Missing` and transition to `Configured<_>` once you supply the matching dependency.
+
+<TypestateDiagram />
+
+The crate exports three readable aliases for router state:
+
+| Alias | Expanded type | Unlocked capabilities |
+| --- | --- | --- |
+| `AkWebAppEngine` | `Engine<Configured<...>, Missing>` | `axum_router()`, `actix_scope()`, `AuthSession` |
+| `AkApiEngine` | `Engine<Missing, Configured<Arc<TokenManager>>>` | `issue_token()`, `axum_router_stateless()`, `AuthToken` |
+| `AkEngine` | `Engine<Configured<...>, Configured<Arc<TokenManager>>>` | All session and token extractors and routers |
+
+## Example: Session configuration
+
+```rust
+use authkestra::Authkestra;
+use authkestra::core::{OAuth2Flow, SessionStore};
+use authkestra::providers::github::GithubProvider;
+use authkestra::store::memory::MemoryStore;
+use std::sync::Arc;
+
+let github_provider = GithubProvider::new(
+    "CLIENT_ID".to_string(),
+    "SECRET".to_string(),
+    "http://localhost:3000/auth/callback/github".to_string(),
+);
+
+let session_store: Arc<dyn SessionStore> = Arc::new(MemoryStore::default());
+
+let auth_engine = Authkestra::builder()
+    .provider(OAuth2Flow::new(github_provider))
+    // Omitting .session_store() leaves S = Missing, so session routers will not compile.
+    .session_store(session_store)
+    .build();
+```
+
+## Example: Compile-time `error[E0599]`
+
+Leaving out `.jwt_secret(&token_secret)?` keeps `T` as `Missing`. Calling `issue_token()` is rejected by `rustc`:
+
+```rust
+let engine = Authkestra::builder()
+    .provider(OAuth2Flow::new(github))
+    // .jwt_secret(&token_secret)?  <-- omitted
+    .build();
+
+// Requires Engine<S, Configured<Arc<TokenManager>>>
+let token = engine.issue_token(&identity)?;
+```
+
+```text
+error[E0599]: no method named `issue_token` found for struct
+  `Engine<Missing, Missing>` in the current scope
+note: the method is implemented for
+  `Engine<S, Configured<Arc<TokenManager>>>`
+```
+
+In `v0.16+`, `.jwt_secret(&secret)` returns `Result<..., AuthError>` because `jsonwebtoken 12` rejects empty HMAC keys. Chain `?` before `.build()` to transition `T` to `Configured<Arc<TokenManager>>`.

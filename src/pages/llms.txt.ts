@@ -6,7 +6,10 @@ const LLMS_TXT = `# Authkestra (v0.16)
 
 ## Critical Rules for AI Coding Assistants
 
-- **Target Version**: \`authkestra = "0.16"\`.
+- **Target Version**: \`authkestra = "0.16"\` (\`0.16.3\`).
+- **\`jsonwebtoken 12\` & Fallible HMAC Keys (\`0.16.0+\`)**: \`EngineBuilder::jwt_secret(secret)\` and \`TokenManager::new(secret, issuer)\` return \`Result<..., AuthError>\` because \`jsonwebtoken 12\` rejects empty HMAC keys. Chain \`?\` before \`.build()\`. Direct \`jsonwebtoken\` dependencies (e.g. with \`authkestra-ssf\`) use version \`"12"\`.
+- **\`ed25519-dalek 3\` & \`SqlxReplayStore\` (\`0.16.0\` / \`0.16.1\`)**: Workspace uses \`ed25519-dalek 3\` (\`curve25519-dalek 5.1\`) and \`authkestra-store-sqlx\` exposes \`SqlxReplayStore\` behind the \`devsig\` feature.
+- **\`ak\` CLI (\`0.16.3\`)**: \`cargo install authkestra-cli\` scaffolds modular \`src/auth/{mod,config,store,routes}.rs\` files, runs a 7-step TUI, and resolves Cargo feature rules (\`actix\` -> \`macros\`, \`mcp\` -> \`memory\`, \`policy\` -> \`resource\`, \`op\`+SQL -> \`authkestra-store-sqlx\`, \`ssf\` -> \`jsonwebtoken\`).
 - **RFC-001 Architecture Consolidation**: \`authkestra-core\`, \`authkestra-flow\`, \`authkestra-token\`, and \`authkestra-session\` no longer exist: they were merged into \`authkestra-engine\` (re-exported via \`authkestra::core\` and \`authkestra::store\`).
 - **Removed Facade Features**: There is NO \`session\` or \`token\` feature on \`authkestra\` or \`authkestra-engine\`. Session and token machinery are always compiled into \`authkestra-engine\`. Pick a storage backend feature instead: \`memory\`, \`redis\`, \`sql-postgres\`, \`sql-mysql\`, or \`sql-sqlite\`. Use \`webauthn\` (not \`passkeys\`) for passkey support.
 - **TLS Backend**: \`rustls-aws-lc-rs\` is enabled by default. If using \`default-features = false\` with \`rustls-no-provider\`, you MUST install a \`rustls::crypto::CryptoProvider\` before constructing any Authkestra client or \`reqwest\` will panic at runtime.
@@ -32,8 +35,10 @@ const LLMS_TXT = `# Authkestra (v0.16)
 - [Framework Integration](https://docs.authkestra.com/guides/framework-integration/): \`AuthSession\`, \`AuthToken\`, \`AxumExt\`, \`AxumStatelessExt\`, \`ActixExt\`, and \`ActixStatelessExt\`.
 - [Wired Endpoints](https://docs.authkestra.com/guides/wired-endpoints/): Automatic vs. manual route wiring for \`/auth/login/{provider}\`, \`/auth/callback/{provider}\`, and \`/auth/logout\`.
 - [CLI (ak)](https://docs.authkestra.com/guides/cli/): Interactive scaffolder (\`ak init\`, \`ak new\`, \`ak add\`, \`ak features\`).
+- [Upgrading to v0.16](https://docs.authkestra.com/guides/upgrading/): Breaking changes through \`v0.16.3\` (\`jsonwebtoken 12\`, fallible \`jwt_secret\`, \`ed25519-dalek 3\`, \`SqlxReplayStore\`, \`ak\` CLI).
 - [FAQ & Security Posture](https://docs.authkestra.com/concepts/faq/): Cryptographic dependencies, pre-1.0 posture, MCP error codes, and architectural fit.
-- [AI Coding Assistants & Agent Auth](https://docs.authkestra.com/guides/ai-agents/): Using \`llms.txt\`, \`Authkestra/skills\`, and securing AI agents & MCP servers with \`authkestra-mcp\` (\`McpRouter\`, \`McpSecurityTier\`, RFC 8785 JCS parameter-bound step-up approval, and AES-256-GCM \`EncryptedKvTokenVault\`).
+- [MCP Servers & Agent Auth](https://docs.authkestra.com/guides/ai-agents/): Securing AI agents & MCP servers with \`authkestra-mcp\` (\`McpRouter\`, \`McpSecurityTier\`, RFC 8785 JCS parameter-bound step-up approval, and AES-256-GCM \`EncryptedKvTokenVault\`).
+- [AI Coding Tools (llms.txt & Skills)](https://docs.authkestra.com/guides/ai-coding-tools/): Using \`llms.txt\`, \`llms-full.txt\`, and the 11-skill \`Authkestra/skills\` pack (\`v0.16.3\`).
 
 ## Authentication Flows
 
@@ -45,7 +50,8 @@ const LLMS_TXT = `# Authkestra (v0.16)
 - [TOTP (Authenticator Apps)](https://docs.authkestra.com/providers/totp/): RFC 6238 TOTP enrolment and step-up MFA challenges with replay tracking.
 - [Magic Link](https://docs.authkestra.com/providers/magic-link/): Single-use email magic links (\`MagicLinkAuthMethod\`) with \`AtomicConsume\`.
 - [Email/SMS One-Time Codes](https://docs.authkestra.com/providers/otp/): Short numeric one-time codes (\`OtpAuthMethod\`) with per-challenge attempt budgets (\`AtomicDecrement\`).
-- [Recovery Codes](https://docs.authkestra.com/providers/recovery-codes/): Single-use backup authenticators (\`RecoveryCodeAuthMethod\`) with Argon2id hashing and \`ReproofRequirement\`.
+- [Recovery Codes](https://docs.authkestra.com/providers/recovery-codes/): Single-use backup authenticators (\`RecoveryCodeAuthMethod\`) with SHA-256 hashing and \`ReproofRequirement\`.
+- [Re-Proof Gating](https://docs.authkestra.com/providers/reproof-gating/): \`ReproofRequirement\` freshness and step-up checks on Passkey, TOTP, and Recovery Code enrolment.
 - [Bot Protection (CAPTCHA)](https://docs.authkestra.com/providers/bot-protection/): Fail-closed Cloudflare Turnstile and hCaptcha verification.
 - [Device Signatures](https://docs.authkestra.com/providers/device-signatures/): Per-request proof-of-possession (\`X-Signature\` + \`X-Attestation\`) with body digest hashing (\`bdh\`) via \`authkestra-devsig\`.
 
@@ -62,7 +68,7 @@ const LLMS_TXT = `# Authkestra (v0.16)
 
 - [Storage Overview](https://docs.authkestra.com/storage/overview/): Database-agnostic trait architecture.
 - [KV Stores](https://docs.authkestra.com/storage/kv-store/): \`MemoryStore\` and \`RedisStore\`.
-- [OP SQL Store](https://docs.authkestra.com/storage/sql-store/): Relational \`SqlxOpStore\` for PostgreSQL, MySQL, and SQLite.
+- [SQL Stores](https://docs.authkestra.com/storage/sql-store/): SQLx stores for credentials (\`SqlxCredentialStore\`), device-signature replay state (\`SqlxReplayStore\`), and OpenID Provider entities (\`SqlxOpStore\`).
 - [Implementing Custom Stores](https://docs.authkestra.com/storage/implementing-stores/): Implementing \`KvStore\`, \`AtomicConsume\`, \`AtomicDecrement\`, and \`IndexedKvStore\` without TOCTOU races.
 `;
 

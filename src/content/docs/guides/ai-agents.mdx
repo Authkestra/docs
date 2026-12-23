@@ -1,0 +1,63 @@
+---
+title: MCP Servers & Agent Auth
+description: Three-tier Model Context Protocol tool security, RFC 8785 JCS parameter binding, and encrypted downstream token vaults with authkestra-mcp.
+---
+
+import McpStepUpDiagram from '../../../components/diagrams/McpStepUpDiagram.astro';
+
+`authkestra-mcp` embeds a three-tier Policy Enforcement Point directly inside a Rust Model Context Protocol (MCP) server. It lets you expose low-risk tools freely, require scoped OAuth 2.1 tokens on data-access tools, and gate destructive actions behind single-use human approval bound to the exact tool arguments.
+
+:::note[Looking for `llms.txt` or coding agent skills?]
+Documentation for Claude Code, Cursor, `/llms.txt`, `/llms-full.txt`, and the official `Authkestra/skills` pack moved to [AI Coding Tools (`llms.txt` & Skills)](/guides/ai-coding-tools/).
+:::
+
+<McpStepUpDiagram />
+
+## Enabling `authkestra-mcp`
+
+Enable the `mcp` feature on the `authkestra` facade crate (or depend on `authkestra-mcp` directly):
+
+```toml
+[dependencies]
+authkestra = { version = "0.16", features = ["axum", "mcp", "memory"] }
+```
+
+When using a non-memory store (`redis`, `postgres`, `sqlite`, `mysql`) with `ak`, the CLI automatically adds `memory` for `McpRouter`'s ephemeral step-up challenge and execution stores. See [CLI (`ak`)](/guides/cli/).
+
+## Three security tiers (`McpSecurityTier`)
+
+Register tools on `McpRouter::builder()` with per-tool tiers. Unverified identity headers are rejected by default (`allow_unverified_identity_header(false)`):
+
+- **`McpSecurityTier::Public`:** Callable without authentication (or with an optional caller identity).
+- **`McpSecurityTier::Scoped { required_scopes }`:** Validates Bearer or DPoP-bound tokens via `authkestra-resource`, returning RFC 9728 `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource"` on `401 Unauthorized` and `insufficient_scope` on `403 Forbidden`.
+- **`McpSecurityTier::HumanApproved { required_scopes, reproof, approval_ttl_secs }`:** Requires both scope validation and a single-use step-up human approval bound to the tool name and canonicalized arguments.
+
+## RFC 8785 JCS parameter binding
+
+When an agent calls a `HumanApproved` tool without an execution proof, `authkestra-mcp` canonicalizes the JSON arguments per **RFC 8785 (JCS)** and computes a lowercase 64-character hex SHA-256 digest over:
+
+```text
+SHA-256(session_id:tool_name:JCS(args):expires_at)
+```
+
+The server returns a step-up challenge (`approval_id`, `challenge_digest`, `verification_url`). After the human approves the challenge with a fresh proof ([Re-Proof Gating](/providers/reproof-gating/) plus [Passkey](/providers/passkeys/), [TOTP](/providers/totp/), or [Device Signature](/providers/device-signatures/)), `authkestra-mcp` mints a single-use execution token consumed via `AtomicConsume`. Changing any argument (for example `amount: 250` to `amount: 25000`) invalidates the digest and blocks execution.
+
+## JSON-RPC error codes
+
+| Code | Variant | Meaning |
+| :--- | :--- | :--- |
+| `-32001` | `StepUpRequired` | No approved execution proof exists for this `HumanApproved` call. |
+| `-32002` | `Unauthorized` | Missing or invalid bearer or DPoP token. |
+| `-32003` | `ParameterMismatch` | Recomputed JCS argument digest differs from the approved digest. |
+| `-32004` | `TokenReplayOrExpired` | Single-use proof was already consumed via `AtomicConsume` or expired. |
+| `-32602` | `InvalidArguments` | Arguments failed JCS round-trip validation (for example `{"x":1}` changed to `{"x":-0.0}`). The router consumes the execution token before this check, so the token is also spent. |
+
+## Zero-trust downstream token vault (`EncryptedKvTokenVault`)
+
+Do not pass third-party OAuth refresh tokens or API keys through the LLM context window. `EncryptedKvTokenVault` encrypts downstream credentials at rest in your `KvStore` using **AES-256-GCM** with AAD subject/provider binding (`{subject_id}:{provider_id}`). Tool handlers fetch scoped tokens on demand via `ToolContext::downstream_token("github")`.
+
+For local development secrets in `.env`, `.mcp.json`, or `claude_desktop_config.json`, use the companion [Authkestra Vault (`akv`)](https://akv.authkestra.com) CLI to move credentials into the OS keyring and run processes with `akv run`.
+
+## Policy checks & session revocation
+
+Combine `McpRouter` with [AWS Cedar policies](/advanced/policy-engine/) (`authkestra-policy`) for fine-grained tool authorization, and mount [OpenID CAEP / SSF](/advanced/continuous-access-evaluation/) (`authkestra-ssf`) to revoke compromised agent sessions immediately via `SessionRevoked` events.

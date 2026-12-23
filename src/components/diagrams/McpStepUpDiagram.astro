@@ -1,0 +1,113 @@
+---
+// Inline SVG showing authkestra-mcp's three security tiers and JCS parameter-bound step-up.
+---
+
+<figure class="ak-diagram not-content">
+  <svg
+    viewBox="0 0 820 400"
+    role="img"
+    aria-labelledby="ak-mcp-title ak-mcp-desc"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <title id="ak-mcp-title">MCP three-tier security and human step-up flow</title>
+    <desc id="ak-mcp-desc">
+      Incoming tools/call requests enter McpRouter and are checked against one of three
+      security tiers: Public executes immediately, Scoped verifies Bearer or DPoP tokens
+      via authkestra-resource, and HumanApproved requires RFC 8785 JCS SHA-256 digest binding
+      plus a single-use human passkey or TOTP approval token consumed via AtomicConsume before
+      resolving downstream secrets from EncryptedKvTokenVault.
+    </desc>
+    <defs>
+      <marker
+        id="ak-mcp-arrow"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="hsl(var(--muted-foreground))" />
+      </marker>
+      <marker
+        id="ak-mcp-arrow-rust"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="hsl(var(--ak-rust-500))" />
+      </marker>
+    </defs>
+
+    <!-- Incoming AI Agent call -->
+    <rect x="20" y="138" width="128" height="62" rx="10" fill="hsl(var(--background))" stroke="hsl(var(--input))" stroke-width="1.25" />
+    <text x="84" y="164" text-anchor="middle" font-size="12" font-weight="600" fill="hsl(var(--foreground))">AI Agent</text>
+    <text x="84" y="183" text-anchor="middle" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))">tools/call</text>
+
+    <!-- Fan-out lines -->
+    <path d="M 148 152 L 194 64" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-mcp-arrow)" />
+    <path d="M 148 169 L 194 148" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-mcp-arrow)" />
+    <path d="M 148 186 L 194 252" fill="none" stroke="hsl(var(--ak-rust-500))" stroke-width="1.25" marker-end="url(#ak-mcp-arrow-rust)" />
+
+    <!-- Tier 1: Public -->
+    <rect x="198" y="30" width="176" height="62" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" />
+    <text x="214" y="54" font-size="12" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">Public</text>
+    <text x="214" y="74" font-size="11" fill="hsl(var(--muted-foreground))">No auth required</text>
+
+    <line x1="374" y1="61" x2="646" y2="114" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-mcp-arrow)" />
+
+    <!-- Tier 2: Scoped -->
+    <rect x="198" y="114" width="386" height="68" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" />
+    <text x="214" y="138" font-size="12" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">Scoped</text>
+    <text x="278" y="138" font-size="11" fill="hsl(var(--muted-foreground))">Bearer / DPoP via authkestra-resource</text>
+    <text x="214" y="162" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--ak-rose-400))">
+      401 RFC 9728 · 403 insufficient_scope (-32002)
+    </text>
+
+    <line x1="584" y1="148" x2="646" y2="148" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-mcp-arrow)" />
+
+    <!-- Tier 3: HumanApproved (single rust highlight block) -->
+    <rect x="198" y="206" width="386" height="168" rx="10" fill="hsl(var(--ak-rust-950))" stroke="hsl(var(--ak-rust-500))" stroke-width="1.5" />
+    <text x="216" y="232" font-size="12.5" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">HumanApproved</text>
+    <text x="340" y="232" font-size="11" fill="hsl(var(--primary-accent))">RFC 8785 JCS step-up gate</text>
+
+    <!-- Sub-steps inside HumanApproved -->
+    <rect x="216" y="246" width="350" height="32" rx="6" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text x="228" y="266" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">
+      1. SHA-256(session_id:tool:JCS(args):expires_at)
+    </text>
+
+    <rect x="216" y="286" width="350" height="32" rx="6" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text x="228" y="306" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))">
+      2. -32001 challenge -&gt; Passkey / TOTP -&gt; AtomicConsume
+    </text>
+
+    <rect x="216" y="326" width="350" height="32" rx="6" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text x="228" y="346" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--ak-rose-400))">
+      -32003 tamper · -32004 replay · -32602 bad JCS
+    </text>
+
+    <!-- Arrow to Token Vault & Handler -->
+    <path d="M 584 290 L 646 254" fill="none" stroke="hsl(var(--ak-rust-500))" stroke-width="1.25" marker-end="url(#ak-mcp-arrow-rust)" />
+
+    <!-- Right side: Handler + Token Vault -->
+    <rect x="650" y="96" width="150" height="80" rx="10" fill="hsl(var(--background))" stroke="hsl(var(--ak-green-400))" stroke-width="1.25" />
+    <text x="725" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="hsl(var(--foreground))">Tool Handler</text>
+    <text x="725" y="148" text-anchor="middle" font-size="10.5" fill="hsl(var(--muted-foreground))">Executes inside</text>
+    <text x="725" y="163" text-anchor="middle" font-size="10.5" fill="hsl(var(--muted-foreground))">McpRouter</text>
+
+    <!-- Token vault below handler -->
+    <rect x="650" y="216" width="150" height="74" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" stroke-width="1.25" />
+    <text x="725" y="242" text-anchor="middle" font-size="11" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">Token Vault</text>
+    <text x="725" y="260" text-anchor="middle" font-size="10" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))">AES-256-GCM</text>
+    <text x="725" y="276" text-anchor="middle" font-size="10" fill="hsl(var(--ak-green-400))">Secret stays off LLM</text>
+
+    <line x1="725" y1="216" x2="725" y2="180" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-mcp-arrow)" />
+  </svg>
+  <figcaption>
+    <code>McpRouter</code> checks every tool call against its tier. For <code>HumanApproved</code> tools, any argument change after approval breaks the JCS digest and rejects the call before the handler runs.
+  </figcaption>
+</figure>

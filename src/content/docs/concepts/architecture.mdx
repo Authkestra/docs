@@ -1,0 +1,49 @@
+---
+title: Architecture
+description: Authkestra's three-layer embedded design, storage trait boundary, and when to use it.
+---
+
+import ArchitectureDiagram from '../../../components/diagrams/ArchitectureDiagram.astro';
+
+Authkestra compiles directly into your Rust service and splits responsibilities across three layers. The core crate (`authkestra-engine`) contains no web framework code, extension crates add optional protocols and policy evaluation, and thin adapters translate the engine into Axum or Actix-web handlers.
+
+<ArchitectureDiagram />
+
+## The three layers
+
+### 1. Engine (Core)
+
+`authkestra-engine` is pure Rust with no HTTP framework dependency.
+
+- **Defines:** Identity models, core traits (`Provider`, `OAuthProvider`, `AuthMethod`, `Flow`, `SessionStore`, `KvStore`, `CredentialStore`), protocol helpers (PKCE, OIDC discovery), `TokenManager`, and the `Engine` orchestrator.
+- **Why:** Keeping HTTP types out of the core makes authentication flows testable in isolation and portable between Axum and Actix-web.
+
+### 2. Extensions (Opt-in crates)
+
+Feature-gated crates plug into the core traits without bloating services that do not need them:
+
+- `authkestra-providers` (GitHub, Google, Discord) and `authkestra-oidc` (generic OIDC discovery and token validation).
+- `authkestra-mcp`: Three-tier tool security for Model Context Protocol servers, with RFC 8785 JCS parameter binding and an encrypted downstream token vault.
+- `authkestra-op`: Embedded OpenID Connect Provider supporting Authorization Code, Client Credentials, Device Flow, and RFC 8693 Token Exchange.
+- `authkestra-resource`: API resource server guards for JWT/JWKS, DPoP (RFC 9449), mTLS (RFC 8705), and RFC 9470 step-up.
+- `authkestra-policy`: AWS Cedar policy evaluation wired into Axum/Actix route guards, resource servers, and MCP tools.
+- `authkestra-ssf`: OpenID Shared Signals and CAEP push event receiver with automated session revocation.
+- `authkestra-devsig`: Per-request device-bound signatures (`X-Signature`, `X-Attestation`) with body digest hashing (`bdh`).
+
+### 3. Adapters (Web frameworks)
+
+`authkestra-axum` and `authkestra-actix` wrap the engine with native routers, middleware, route guards, and extractors (`AuthSession`, `AuthToken`, `Auth<I>`).
+
+## Design rules
+
+1. **Compile-time wiring:** `Authkestra::builder()` uses Rust typestates so missing session stores or token managers fail during `cargo check` instead of panicking in production. See [Typestate Builder](/concepts/typestate-builder/).
+2. **Stateless OAuth handshakes:** OAuth `state`, `nonce`, and PKCE verifiers live inside AES-256-GCM encrypted cookies (`ak_state`), removing handshake writes from your database.
+3. **No user table:** Authkestra stores protocol state behind `KvStore`, `SessionStore`, `CredentialStore`, and `OpStore`. Your application owns account tables and migrations directly.
+4. **Trait objects for I/O paths:** Dynamic dispatch (`Arc<dyn Trait>` / `Box<dyn Trait>`) keeps compile times manageable when combining multiple providers and stores.
+5. **Structured tracing:** Handlers and protocol steps emit `tracing` spans and events. See [Instrumentation & Tracing](/advanced/instrumentation/).
+
+## When to embed vs. run an external IdP
+
+Embed Authkestra when you are building a Rust web app, API, or MCP server and want authentication, passkeys, Cedar authorization, and tool guards in the same deployment unit with no sidecar cluster.
+
+Run **Keycloak**, **Zitadel**, or **Ory** if you need a prebuilt admin console, SAML 2.0 federation, or workforce SSO across polyglot services. You can connect Authkestra to any of those providers over OIDC. See [FAQ & Security Posture](/concepts/faq/) for dependency and pre-1.0 details.

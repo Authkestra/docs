@@ -11,7 +11,7 @@ To use Passkeys, enable the `webauthn` feature in your `Cargo.toml` (either on t
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["webauthn"] }
+authkestra = { version = "0.16", features = ["webauthn"] }
 ```
 
 ## Configuration
@@ -49,7 +49,7 @@ cargo run -p authkestra --example axum_mfa_server --all-features
 
 ## Registration Ceremony (Re-Proof Gated)
 
-Enrolling a passkey is a security-posture change, so `start_register` requires an authenticated `Identity` and a [`ReproofRequirement`](/providers/passwordless/#re-proof-gating-reproofrequirement) (introduced in `0.13`) rather than a bare user ID string. This prevents a stale or stolen session from silently enrolling an attacker's passkey, and binds the subject into the returned `PasskeyEnrolment` state so `finish_register` cannot be tricked into filing the credential under a different account:
+Enrolling a passkey is a security-posture change, so `start_register` requires an authenticated `Identity` and a [`ReproofRequirement`](/providers/reproof-gating/#re-proof-gating-reproofrequirement) (introduced in `0.13`) rather than a bare user ID string. This prevents a stale or stolen session from silently enrolling an attacker's passkey, and binds the subject into the returned `PasskeyEnrolment` state so `finish_register` cannot be tricked into filing the credential under a different account:
 
 ```rust
 use authkestra_engine::auth::{webauthn::WebAuthnAuthMethod, AuthMethod, ReproofRequirement};
