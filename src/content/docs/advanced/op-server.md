@@ -15,9 +15,9 @@ Because OP Servers are an advanced use case, the OP logic is not included in the
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["axum", "op"] }
+authkestra = { version = "0.16", features = ["axum", "op"] }
 # Or if using Actix:
-# authkestra = { version = "0.15", features = ["actix", "op"] }
+# authkestra = { version = "0.16", features = ["actix", "op"] }
 ```
 
 ## The OpStore Interface
@@ -75,7 +75,7 @@ A handler clones the store once per request and drops the clone when the request
 The `OpStore` interface allows overriding `handle_refresh_token` for custom refresh token rotation or revocation policies. When the `openid` scope is requested during the refresh flow, Authkestra automatically issues an updated `id_token` alongside the new access token.
 :::
 
-Check the [axum_op_server.rs](https://github.com/marcjazz/authkestra/blob/main/crates/authkestra/examples/axum_op_server.rs)
+Check the [axum_op_server.rs](https://github.com/Authkestra/authkestra/blob/main/crates/authkestra/examples/axum_op_server.rs)
 example in the repository for full database wiring code (`cargo run -p authkestra --example
 axum_op_server --all-features`); `actix_op_server.rs` is the Actix counterpart.
 

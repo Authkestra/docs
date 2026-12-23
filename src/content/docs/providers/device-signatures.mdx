@@ -18,9 +18,9 @@ Add the `authkestra-devsig` crate to your dependencies:
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["axum", "devsig"] }
+authkestra = { version = "0.16", features = ["axum", "devsig"] }
 # Or with Actix:
-# authkestra = { version = "0.15", features = ["actix", "devsig"] }
+# authkestra = { version = "0.16", features = ["actix", "devsig"] }
 ```
 
 ## How to use `authkestra-devsig`
@@ -46,6 +46,7 @@ let config = VerifierConfig::profile_v1(
 // The JWKS cache does no network I/O of its own — populate it with
 // `jwks.insert(issuer, kid, jwk).await` from wherever you fetch and refresh keys.
 let jwks = Arc::new(IssuerJwks::new());
+// Use `SqlxReplayStore` (authkestra-store-sqlx, `devsig` feature) in multi-instance production deployments.
 let replay_store: Arc<dyn ReplayStore> = Arc::new(InMemoryReplayStore::new());
 
 let devsig = DevSig::builder()
@@ -59,6 +60,7 @@ Profile v1 enforces strict request binding and uniform refusals:
 - `qsh` and `bdh` claims must be present when the request has a query string or body, and omitted when absent.
 - The attestation `att` claim carries `status` and an optional `KeyRole` (`KeyRole::Ambient` or `KeyRole::UserPresent`) surfaced via `identity.key_role()` (which reads `att.role` and returns `KeyRole::Ambient` when absent or unrecognized).
 - Failed verifications return a structured JSON refusal (`{"error":"<code>"}`) with `WWW-Authenticate: DeviceSignature error="<code>"`.
+- For multi-instance or restart-safe `jti` replay protection, swap `InMemoryReplayStore` for [`SqlxReplayStore`](/storage/sql-store/#device-signature-replay-store-sqlxreplaystore).
 
 :::caution
 `allowed_algs` and `device_algs` are asymmetric-only. `VerifierConfig` silently drops any HMAC algorithm you

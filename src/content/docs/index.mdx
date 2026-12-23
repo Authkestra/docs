@@ -1,51 +1,63 @@
 ---
 title: Introduction
-description: What Authkestra is, how it's put together, and where to go next.
+description: An embedded Rust authentication and authorization engine for Axum, Actix-web, and MCP servers.
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import ArchitectureDiagram from '../../components/diagrams/ArchitectureDiagram.astro';
 
-Authkestra is an embedded identity engine for Rust: authentication and authorization logic that lives inside your application rather than a separate service you run alongside it. The core, `authkestra-engine`, is pure Rust with no web framework baked in — it defines the traits (`Provider`, `AuthMethod`, `Flow`, `SessionStore`, `KvStore`) and the `Engine` orchestrator built with a typestate builder, so a misconfigured stack fails to compile instead of failing at runtime.
+Authkestra is a Rust library that runs authentication and authorization inside your own application binary. Instead of deploying Keycloak or paying for a hosted identity service, you wire OAuth2, OIDC, passkeys, Cedar policies, and MCP tool guards directly into your Axum or Actix-web router via Cargo features.
 
-Framework support is added through thin adapter crates — `authkestra-axum` and `authkestra-actix` — that translate the engine's types into extractors and middleware for each framework. Everything the engine needs to persist (sessions, OAuth client state, OP tokens) is defined behind storage traits rather than a fixed schema, so you bring your own database and your own user table; Authkestra doesn't have one.
+It does not ship a user table, an admin dashboard, or a SAML 2.0 server. Your application keeps owning user records and database migrations; Authkestra defines the protocol traits (`SessionStore`, `KvStore`, `CredentialStore`, `OpStore`) and enforces valid wiring at compile time through `Authkestra::builder()`. If you need a turnkey admin console or workforce SSO across multiple languages, run Keycloak, Zitadel, or Ory and connect Authkestra to it over OIDC.
 
-On top of that core, `authkestra-providers` and `authkestra-oidc` supply concrete OAuth2/OIDC providers, `authkestra-op` lets you run your own OpenID Connect Provider, and `authkestra-mcp` enforces three-tier tool security for AI agents.
+<ArchitectureDiagram />
 
-## Where to start
+## Choose your starting path
 
 <CardGrid>
 	<LinkCard
-		title="CLI (ak)"
-		description="Scaffold a project or add features interactively with ak init, ak new, and ak add."
+		title="Scaffold with ak CLI"
+		description="Generate src/auth.rs, .env.example, and exact Cargo features interactively with ak init or ak new."
 		href="/guides/cli/"
 	/>
 	<LinkCard
-		title="Quickstart"
-		description="Wire GitHub OAuth2, MCP tool guards, and Passkeys in Axum or Actix-web."
+		title="Add login to a Web App"
+		description="Wire GitHub, Google, Discord, or OIDC sessions in Axum or Actix-web, then layer on Passkeys, TOTP, or Magic Links."
 		href="/guides/quickstart/"
 	/>
 	<LinkCard
-		title="AI Agents & MCP"
-		description="Three-tier tool security, RFC 8785 parameter binding, and encrypted downstream token vaults."
+		title="Protect an API (Resource Server)"
+		description="Validate Bearer, DPoP, and mTLS tokens with multi-issuer JWKS, RFC 9470 step-up, and Cedar policies."
+		href="/advanced/resource-server/"
+	/>
+	<LinkCard
+		title="Gate AI Agent & MCP Tools"
+		description="Enforce three-tier MCP tool security, RFC 8785 JCS parameter binding, and encrypted downstream token vaults."
 		href="/guides/ai-agents/"
 	/>
 	<LinkCard
-		title="Framework Integration"
-		description="Wire the engine into Axum or Actix-web."
-		href="/guides/framework-integration/"
+		title="Run an OpenID Provider (OP)"
+		description="Serve discovery, JWKS, Authorization Code, Device Flow, and RFC 8693 Token Exchange with SQLx storage."
+		href="/advanced/op-server/"
 	/>
 	<LinkCard
-		title="Data & Storage"
-		description="Choose and implement the stores the engine reads and writes."
+		title="Choose a Storage Backend"
+		description="Use built-in Memory, Redis, or SQLx stores, or implement the storage traits against your own database."
 		href="/storage/overview/"
-	/>
-	<LinkCard
-		title="FAQ & Security Posture"
-		description="Current v0.16 posture, crate dependencies, and when to embed Authkestra."
-		href="/concepts/faq/"
 	/>
 </CardGrid>
 
+## Core concepts & reference
+
+- [Architecture](/concepts/architecture/): Three-layer crate boundaries and when to embed Authkestra vs. running an external IdP.
+- [Typestate Builder](/concepts/typestate-builder/): How `Engine<S, T>` catches missing stores or JWT keys at `cargo check`.
+- [Resource Server (API)](/advanced/resource-server/): Validate external JWTs with multi-issuer JWKS, DPoP, mTLS, and RFC 9470 step-up.
+- [Storage Overview](/storage/overview/): Built-in KV and SQLx stores plus traits for custom backends.
+- [Upgrading to v0.16](/guides/upgrading/): Breaking changes (`jsonwebtoken 12`, fallible `jwt_secret`), `SqlxReplayStore`, and the `ak` CLI.
+- [FAQ & Security Posture](/concepts/faq/): Current `v0.16` pre-1.0 status, crypto dependencies, and common design questions.
+
 ## Ecosystem
 
-Browse the source on [GitHub](https://github.com/Authkestra/authkestra), or try the companion local-first secret manager [Authkestra Vault (akv)](https://akv.authkestra.com).
+- Source code and runnable examples: [github.com/Authkestra/authkestra](https://github.com/Authkestra/authkestra)
+- Companion local-first secret manager: [Authkestra Vault (`akv`)](https://akv.authkestra.com)
+- Machine-readable docs and Claude Code/Cursor skills: [AI Coding Tools (`llms.txt` & Skills)](/guides/ai-coding-tools/)

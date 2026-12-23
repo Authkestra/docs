@@ -3,25 +3,31 @@ title: CLI (ak)
 description: Scaffold Authkestra projects, resolve Cargo feature flags, and add auth methods interactively with ak.
 ---
 
-`ak` (`authkestra-cli`) is the command-line scaffolder and feature configurator for Authkestra. Because Authkestra is an embedded Rust library rather than a hosted service, `ak` puts the exact Cargo features, `src/auth.rs` wiring, and `.env.example` directly into your repository.
+`ak` (`authkestra-cli`) is the command-line scaffolder and feature configurator for Authkestra. In `v0.16.3`, it writes `src/auth.rs`, `.env.example`, and the exact Cargo features directly into your repository.
 
 ```sh
 cargo install authkestra-cli
+# or from source:
+cargo install --git https://github.com/Authkestra/authkestra authkestra-cli --locked
 ```
 
 ## Subcommands
 
 ### `ak init`
 
-Adds `src/auth.rs` and `.env.example` to an existing Rust project. When run without flags in an interactive terminal, it walks through a 5-step wizard:
+Adds `src/auth.rs` and `.env.example` to an existing Rust project. When run in an interactive terminal with no flags, it opens a guided TUI wizard with `Backspace` back-navigation across up to 7 steps (skipping `CargoInit` if `Cargo.toml` already exists and `GitInit` if already inside a Git repository):
 
 ```text
-[1/5] HTTP framework            (axum, actix, none)
-[2/5] Auth mode                 (sessions, stateless, both)
-[3/5] Storage backend           (memory, redis, postgres, sqlite, mysql)
-[4/5] Auth methods & providers  (github, google, discord, oidc, webauthn, totp, magic-link, otp, recovery-codes)
-[5/5] Capabilities              (mcp, policy, op, ssf, devsig, captcha)
+[1] Cargo init?              (only when Cargo.toml is missing)
+[2] HTTP framework           (axum, actix, none)
+[3] Auth mode                (sessions, stateless, both)
+[4] Storage backend          (memory, redis, postgres, sqlite, mysql)
+[5] Auth methods & providers (github, google, discord, oidc, webauthn, totp, magic-link, otp, recovery-codes)
+[6] Capabilities             (mcp, policy, op, ssf, devsig, captcha)
+[7] Git init & .gitignore?   (only when outside a Git repo)
 ```
+
+When stdin is a TTY but stdout is not (for example, inside a pipe), `ak` falls back to numbered stdin prompts.
 
 Non-interactive example:
 
@@ -44,23 +50,19 @@ cargo run
 
 ### `ak add [items...]`
 
-Adds auth methods, stores, or capabilities to an existing project and prints the exact `cargo add` command, required `.env` variables, and `src/auth.rs` wiring snippet. It auto-detects `axum` vs. `actix-web` from `Cargo.toml`.
-
-Run interactively (2 steps: choose items, confirm HTTP adapter):
+Adds auth methods, stores, or capabilities to an existing project and prints the exact `cargo add` commands, required `.env` variables, and wiring snippet. It auto-detects `axum`, `actix-web`, or engine-only by reading `Cargo.toml` in `--dir` (including `[workspace.dependencies]` and target dependencies defined in that file). If a workspace member inherits `authkestra` features (`axum` or `actix`) from a parent workspace manifest without declaring them in the member's `Cargo.toml`, `ak add` falls back to engine-only; pass `--framework axum` (or `--framework actix`) in that case.
 
 ```sh
+# Interactive selection
 ak add
-```
 
-Or pass items directly:
-
-```sh
+# Direct selection
 ak add webauthn mcp --framework axum
 ```
 
 ### `ak features`
 
-Prints only the exact `cargo add authkestra --features ...` command (plus `authkestra-store-sqlx` when `op` is combined with a SQL backend):
+Prints only the exact `cargo add` commands for the chosen stack (including companion crates when required):
 
 ```sh
 ak features --framework actix --mode sessions --store redis --auth google --cap mcp
@@ -69,9 +71,9 @@ ak features --framework actix --mode sessions --store redis --auth google --cap 
 
 ## Automatic feature rules
 
-- Selecting `actix` automatically includes `macros` so `#[derive(ActixState)]` compiles.
-- Selecting `mcp` with a non-memory store (`redis`, `postgres`, `sqlite`, `mysql`) automatically includes `memory` for `McpRouter`'s ephemeral step-up challenge and execution stores.
-- Selecting `op` with a SQL backend emits a companion `cargo add authkestra-store-sqlx --features <driver>` command.
+- **`actix`** automatically adds `macros` so `#[derive(ActixState)]` compiles.
+- **`mcp`** with a non-memory store (`redis`, `postgres`, `sqlite`, `mysql`) automatically adds `memory` for `McpRouter`'s ephemeral step-up challenge and execution stores.
+- **`op` + SQL backend** emits a companion `cargo add authkestra-store-sqlx --features <driver>` command.
 
 ## Flag reference
 
@@ -81,8 +83,14 @@ ak features --framework actix --mode sessions --store redis --auth google --cap 
 | `--mode` | `sessions`, `stateless`, `both` | `init`, `new`, `features` |
 | `--store` | `memory`, `redis`, `postgres`, `sqlite`, `mysql` | `init`, `new`, `features` |
 | `--auth` | Comma-separated: `github`, `google`, `discord`, `oidc`, `webauthn`, `totp`, `magic-link`, `otp`, `recovery-codes` | `init`, `new`, `features` |
+| `--no-auth` | Configure with no default auth providers (conflicts with `--auth`) | `init`, `new`, `features` |
 | `--cap` | Comma-separated: `mcp`, `policy`, `op`, `ssf`, `devsig`, `captcha` | `init`, `new`, `features` |
 | `--dir <path>` | Target directory (default `.`) | `init`, `add` |
 | `--dry-run` | Preview output without writing files | `init`, `new` |
 | `--force` | Overwrite existing files | `init`, `new` |
+| `--cargo-init` / `--no-cargo-init` | Scaffold `Cargo.toml`, `src/main.rs`, and `README.md` (or skip prompt) when `Cargo.toml` is missing | `init` |
+| `--git` / `--no-git` | Run `git init` and write `.gitignore` (or skip prompt) when outside a Git repo | `init`, `new` |
+| `--authkestra-path <path>` | Use a local path for the `authkestra` facade crate in generated `Cargo.toml` | `init`, `new` |
 | `-y`, `--yes` | Skip interactive prompts and use defaults | `init`, `new`, `add`, `features` |
+
+For keeping generated `.env` secrets off disk during local runs, see [Authkestra Vault (`akv`)](https://akv.authkestra.com).

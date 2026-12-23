@@ -1,0 +1,50 @@
+---
+title: Wired Endpoints
+description: Automatic and manual route wiring for OAuth2 login, callback, and logout endpoints.
+---
+
+import StatelessOAuthDiagram from '../../../components/diagrams/StatelessOAuthDiagram.astro';
+
+When you mount an OAuth2 or OIDC provider, your app needs login and callback endpoints (plus logout when using server-side sessions). Both session and stateless routers share the same encrypted-cookie handshake.
+
+<StatelessOAuthDiagram />
+
+## Automatic route wiring (session mode)
+
+For stateful sessions, call `auth_engine.axum_router()` (returns `axum::Router`) or `auth_engine.actix_scope()` (returns `actix_web::Scope`, mounted with `.service(...)`). Both live on `AxumExt` and `ActixExt`.
+
+The router exposes three endpoints and resolves `{provider}` at runtime:
+
+### 1. `GET /auth/login/{provider}`
+
+Initiates the OAuth2 or OIDC flow:
+
+- Builds the provider authorization URL with PKCE.
+- Generates `state` and `nonce`, encrypting them into the HTTP-only `ak_state` cookie (AES-256-GCM).
+- Returns `303 See Other` to the identity provider. Both adapters return `303`.
+
+### 2. `GET /auth/callback/{provider}`
+
+Handles the provider redirect:
+
+- Decrypts `ak_state` and validates `state` against the query parameter to block CSRF.
+- Exchanges the authorization code and PKCE verifier for tokens.
+- Creates a server-side session in `SessionStore` and sets the session cookie.
+
+### 3. `GET /auth/logout` and `POST /auth/logout`
+
+Deletes the session from `SessionStore` and clears the session cookie. Both adapters wire `GET` and `POST` so plain links and CSRF-safe forms work cleanly.
+
+## Automatic route wiring (stateless mode)
+
+If you want the callback to return a signed JWT instead of creating a server-side session, call `auth_engine.axum_router_stateless()` or `auth_engine.actix_scope_stateless()`. These wire only login and callback (there is no server-side session to delete).
+
+These methods live on **`AxumStatelessExt`** and **`ActixStatelessExt`**, separate from `AxumExt` and `ActixExt`. Import the stateless trait and use an engine with a token manager (`AkApiEngine` or `AkEngine`), or compilation fails.
+
+## Manual route wiring
+
+If you need custom headers, redirects, database writes, or token response shapes, skip the automatic routers and call Authkestra's handler helpers directly. See [Stateless OAuth2](/providers/oauth2/) for manual handler examples.
+
+## Multiple providers
+
+The `{provider}` path segment matches each registered flow's `provider_id()` at runtime. Registering both GitHub and Google on the same engine serves `/auth/login/github` and `/auth/login/google` without adding extra routes.

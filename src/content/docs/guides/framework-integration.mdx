@@ -15,7 +15,7 @@ Ensure you have enabled the correct web framework feature on the `authkestra` cr
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["axum", "memory"] }
+authkestra = { version = "0.16", features = ["axum", "memory"] }
 ```
 
   </TabItem>
@@ -23,11 +23,17 @@ authkestra = { version = "0.15", features = ["axum", "memory"] }
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["actix", "macros", "memory"] }
+authkestra = { version = "0.16", features = ["actix", "macros", "memory"] }
 ```
 
   </TabItem>
 </Tabs>
+
+:::caution[Multi-replica keys and TLS backends]
+`SessionConfig::default()` generates a random 32-byte encryption key on each call. Create it once and clone it across routes, or use `SessionConfig::new(shared_key)` so multiple replicas or restarts can decrypt in-flight `ak_state` cookies.
+
+If you disable default features to avoid `rustls-aws-lc-rs` and enable `rustls-no-provider`, install a `rustls::crypto::CryptoProvider` before constructing any Authkestra client or `reqwest` will panic at runtime.
+:::
 
 ## Which extractor needs which engine
 

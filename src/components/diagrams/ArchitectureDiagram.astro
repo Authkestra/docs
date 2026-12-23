@@ -1,0 +1,205 @@
+---
+// Inline SVG showing Authkestra's three-layer embedded architecture inside a Rust binary.
+---
+
+<figure class="ak-diagram not-content">
+  <svg
+    viewBox="0 0 820 430"
+    role="img"
+    aria-labelledby="ak-arch-title ak-arch-desc"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <title id="ak-arch-title">Authkestra embedded three-layer architecture</title>
+    <desc id="ak-arch-desc">
+      Your Rust binary embeds HTTP adapters (Axum or Actix-web), the framework-agnostic
+      authkestra-engine core, and opt-in extension crates. Storage traits connect out to
+      your own Postgres, SQLite, MySQL, Redis, or Memory stores while your app keeps owning
+      the users table.
+    </desc>
+    <defs>
+      <marker
+        id="ak-arch-arrow"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="hsl(var(--muted-foreground))" />
+      </marker>
+    </defs>
+
+    <!-- Outer boundary: Your Rust Binary -->
+    <rect
+      x="18"
+      y="18"
+      width="784"
+      height="262"
+      rx="14"
+      fill="hsl(var(--background))"
+      stroke="hsl(var(--input))"
+      stroke-width="1.25"
+    />
+    <text class="ak-d-eyebrow" x="38" y="43">
+      YOUR RUST BINARY (IN-PROCESS, NO SIDECAR)
+    </text>
+
+    <!-- Layer: HTTP Adapters -->
+    <rect
+      x="38"
+      y="62"
+      width="500"
+      height="66"
+      rx="10"
+      fill="hsl(var(--card))"
+      stroke="hsl(var(--border))"
+      stroke-width="1.25"
+    />
+    <text class="ak-d-title" x="56" y="88">HTTP Adapters</text>
+    <text class="ak-d-code-muted" x="158" y="88">authkestra-axum · authkestra-actix</text>
+    <text class="ak-d-code-muted" x="56" y="110">
+      /auth/login · /auth/callback · AuthSession · AuthToken · Auth&lt;I&gt;
+    </text>
+
+    <!-- Connector: Adapters -> Engine -->
+    <line
+      x1="288"
+      y1="128"
+      x2="288"
+      y2="149"
+      stroke="hsl(var(--muted-foreground))"
+      stroke-width="1.25"
+      marker-end="url(#ak-arch-arrow)"
+    />
+
+    <!-- Layer: Core Engine (single rust accent region) -->
+    <rect
+      x="38"
+      y="153"
+      width="500"
+      height="108"
+      rx="10"
+      fill="hsl(var(--ak-rust-950))"
+      stroke="hsl(var(--ak-rust-500))"
+      stroke-width="1.5"
+    />
+    <text class="ak-d-title" x="56" y="180">Core Engine</text>
+    <text class="ak-d-code-accent" x="142" y="180">authkestra-engine</text>
+    <text class="ak-d-label" x="56" y="203">
+      Pure Rust, zero HTTP framework dependency
+    </text>
+
+    <!-- Engine pills -->
+    <rect x="56" y="218" width="108" height="28" rx="6" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="110" y="236" text-anchor="middle">Engine&lt;S, T&gt;</text>
+
+    <rect x="174" y="218" width="108" height="28" rx="6" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="228" y="236" text-anchor="middle">OAuth2Flow</text>
+
+    <rect x="292" y="218" width="108" height="28" rx="6" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="346" y="236" text-anchor="middle">AuthMethod</text>
+
+    <rect x="410" y="218" width="110" height="28" rx="6" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="465" y="236" text-anchor="middle">TokenManager</text>
+
+    <!-- Connector: Engine <-> Extensions -->
+    <line
+      x1="538"
+      y1="207"
+      x2="562"
+      y2="207"
+      stroke="hsl(var(--muted-foreground))"
+      stroke-width="1.25"
+      marker-start="url(#ak-arch-arrow)"
+      marker-end="url(#ak-arch-arrow)"
+    />
+
+    <!-- Layer: Opt-in Extensions -->
+    <rect
+      x="566"
+      y="62"
+      width="216"
+      height="199"
+      rx="10"
+      fill="hsl(var(--card))"
+      stroke="hsl(var(--border))"
+      stroke-width="1.25"
+    />
+    <text class="ak-d-title" x="584" y="88">Opt-in Extensions</text>
+    <text class="ak-d-micro" x="584" y="106">Compile only what you enable</text>
+
+    <rect x="584" y="120" width="84" height="24" rx="5" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="626" y="136" text-anchor="middle">providers</text>
+
+    <rect x="680" y="120" width="84" height="24" rx="5" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="722" y="136" text-anchor="middle">oidc</text>
+
+    <rect x="584" y="152" width="84" height="24" rx="5" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="626" y="168" text-anchor="middle">mcp</text>
+
+    <rect x="680" y="152" width="84" height="24" rx="5" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="722" y="168" text-anchor="middle">op</text>
+
+    <rect x="584" y="184" width="84" height="24" rx="5" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="626" y="200" text-anchor="middle">resource</text>
+
+    <rect x="680" y="184" width="84" height="24" rx="5" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="722" y="200" text-anchor="middle">policy</text>
+
+    <rect x="584" y="216" width="84" height="24" rx="5" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="626" y="232" text-anchor="middle">ssf</text>
+
+    <rect x="680" y="216" width="84" height="24" rx="5" fill="hsl(var(--background))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="722" y="232" text-anchor="middle">devsig</text>
+
+    <!-- Connector: Engine -> Storage Traits -->
+    <line
+      x1="288"
+      y1="261"
+      x2="288"
+      y2="306"
+      stroke="hsl(var(--muted-foreground))"
+      stroke-width="1.25"
+      marker-end="url(#ak-arch-arrow)"
+    />
+    <text class="ak-d-code-muted" x="298" y="294">trait boundary</text>
+
+    <!-- Bottom Boundary: Your Infrastructure -->
+    <rect
+      x="18"
+      y="310"
+      width="784"
+      height="102"
+      rx="14"
+      fill="hsl(var(--background))"
+      stroke="hsl(var(--input))"
+      stroke-width="1.25"
+      stroke-dasharray="5 4"
+    />
+    <text class="ak-d-eyebrow" x="38" y="334">
+      YOUR INFRASTRUCTURE &amp; STORAGE TRAITS
+    </text>
+
+    <!-- Storage traits box -->
+    <rect x="38" y="348" width="490" height="48" rx="8" fill="hsl(var(--card))" stroke="hsl(var(--border))" />
+    <text class="ak-d-code" x="54" y="369">
+      SessionStore · KvStore · CredentialStore · OpStore · ResourceLoader
+    </text>
+    <text class="ak-d-micro" x="54" y="386">
+      Postgres · SQLite · MySQL · Redis · Memory · Custom ORM
+    </text>
+
+    <!-- App owns users table callout -->
+    <rect x="548" y="348" width="234" height="48" rx="8" fill="hsl(var(--card))" stroke="hsl(var(--border))" />
+    <text class="ak-d-title" x="665" y="369" text-anchor="middle">
+      Your app owns the users table
+    </text>
+    <text class="ak-d-micro" x="665" y="386" text-anchor="middle">
+      No Authkestra user schema
+    </text>
+  </svg>
+  <figcaption>
+    Authkestra compiles into your Rust service across three layers. Protocol state passes through storage traits while account tables stay inside your application.
+  </figcaption>
+</figure>

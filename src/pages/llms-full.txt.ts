@@ -11,6 +11,8 @@ const PAGE_ORDER = [
 	'guides/framework-integration',
 	'guides/wired-endpoints',
 	'guides/ai-agents',
+	'guides/ai-coding-tools',
+	'guides/upgrading',
 	'providers/oauth2',
 	'providers/oidc',
 	'providers/client-credentials',
@@ -20,6 +22,7 @@ const PAGE_ORDER = [
 	'providers/magic-link',
 	'providers/otp',
 	'providers/recovery-codes',
+	'providers/reproof-gating',
 	'providers/bot-protection',
 	'providers/device-signatures',
 	'advanced/resource-server',
@@ -44,6 +47,8 @@ function cleanMdxBody(raw: string): string {
 			/<LinkCard\s+title="([^"]+)"\s+description="([^"]+)"\s+href="([^"]+)"\s*\/>/g,
 			'- [$1](https://docs.authkestra.com$3): $2',
 		)
+		.replace(/<(?:Architecture|Typestate|StatelessOAuth|McpStepUp)Diagram\s*\/>/g, '')
+		.replace(/<\/?(?:details|summary)\b[^>]*>/g, '')
 		.replace(/\n{3,}/g, '\n\n')
 		.trim();
 }

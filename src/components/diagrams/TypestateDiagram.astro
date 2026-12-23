@@ -1,0 +1,124 @@
+---
+// Inline SVG visualizing Engine<S, T> typestate transitions and compile-time error[E0599].
+---
+
+<figure class="ak-diagram not-content">
+  <svg
+    viewBox="0 0 820 330"
+    role="img"
+    aria-labelledby="ak-ts-title ak-ts-desc"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <title id="ak-ts-title">Authkestra typestate builder transitions</title>
+    <desc id="ak-ts-desc">
+      Authkestra::builder() starts as Engine with Missing session store and Missing token manager.
+      Adding .session_store(s) produces AkWebAppEngine, adding .jwt_secret(k)? produces AkApiEngine,
+      and adding both produces AkEngine. Calling issue_token() before configuring a token manager
+      fails at compile time with E0599.
+    </desc>
+    <defs>
+      <marker
+        id="ak-ts-arrow"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="hsl(var(--muted-foreground))" />
+      </marker>
+      <marker
+        id="ak-ts-arrow-rust"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="hsl(var(--ak-rust-500))" />
+      </marker>
+      <marker
+        id="ak-ts-arrow-rose"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1 L 9 5 L 1 9 z" fill="hsl(var(--ak-rose-400))" />
+      </marker>
+    </defs>
+
+    <!-- Initial state -->
+    <rect x="24" y="96" width="194" height="72" rx="10" fill="hsl(var(--background))" stroke="hsl(var(--input))" stroke-width="1.25" />
+    <text class="ak-d-code-title" x="121" y="122" text-anchor="middle">Authkestra::builder()</text>
+    <text class="ak-d-code-muted" x="121" y="144" text-anchor="middle">Engine&lt;Missing, Missing&gt;</text>
+
+    <!-- Transition arrows to AkWebAppEngine & AkApiEngine -->
+    <path d="M 218 118 L 312 68" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-ts-arrow)" />
+    <text class="ak-d-code-muted" x="234" y="82" transform="rotate(-27 234 82)">.session_store(s)</text>
+
+    <path d="M 218 146 L 312 194" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-ts-arrow)" />
+    <text class="ak-d-code-muted" x="230" y="185" transform="rotate(27 230 185)">.jwt_secret(k)?</text>
+
+    <!-- Branch 1: AkWebAppEngine -->
+    <rect x="316" y="28" width="218" height="78" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" stroke-width="1.25" />
+    <text class="ak-d-code-title" x="425" y="52" text-anchor="middle">AkWebAppEngine</text>
+    <text class="ak-d-code-muted" x="425" y="71" text-anchor="middle">Engine&lt;Configured, Missing&gt;</text>
+    <text class="ak-d-code-ok" x="425" y="92" text-anchor="middle">axum_router() · AuthSession</text>
+
+    <!-- Branch 2: AkApiEngine -->
+    <rect x="316" y="156" width="218" height="78" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" stroke-width="1.25" />
+    <text class="ak-d-code-title" x="425" y="180" text-anchor="middle">AkApiEngine</text>
+    <text class="ak-d-code-muted" x="425" y="199" text-anchor="middle">Engine&lt;Missing, Configured&gt;</text>
+    <text class="ak-d-code-ok" x="425" y="220" text-anchor="middle">issue_token() · AuthToken</text>
+
+    <!-- Arrows to AkEngine (single rust accent node) -->
+    <path d="M 534 68 L 594 114" fill="none" stroke="hsl(var(--ak-rust-500))" stroke-width="1.25" marker-end="url(#ak-ts-arrow-rust)" />
+    <text class="ak-d-code-accent" x="538" y="66">+.jwt_secret?</text>
+
+    <path d="M 534 194 L 594 148" fill="none" stroke="hsl(var(--ak-rust-500))" stroke-width="1.25" marker-end="url(#ak-ts-arrow-rust)" />
+    <text class="ak-d-code-accent" x="538" y="206">+.session_store</text>
+
+    <!-- Converged: AkEngine -->
+    <rect x="598" y="92" width="206" height="82" rx="10" fill="hsl(var(--ak-rust-950))" stroke="hsl(var(--ak-rust-500))" stroke-width="1.5" />
+    <text class="ak-d-code-title" x="701" y="117" text-anchor="middle">AkEngine</text>
+    <text class="ak-d-code-accent" x="701" y="137" text-anchor="middle">Engine&lt;Configured, Configured&gt;</text>
+    <text class="ak-d-code-muted" x="701" y="159" text-anchor="middle">Sessions + Tokens unlocked</text>
+
+    <!-- Compile-time rejection callout -->
+    <line
+      x1="121"
+      y1="168"
+      x2="121"
+      y2="246"
+      stroke="hsl(var(--ak-rose-400))"
+      stroke-width="1.25"
+      stroke-dasharray="4 4"
+      marker-end="url(#ak-ts-arrow-rose)"
+    />
+    <text class="ak-d-code-err" x="131" y="216">call issue_token()</text>
+
+    <rect
+      x="24"
+      y="252"
+      width="560"
+      height="54"
+      rx="8"
+      fill="hsl(var(--background))"
+      stroke="hsl(var(--ak-rose-400))"
+      stroke-width="1.25"
+      stroke-dasharray="5 4"
+    />
+    <text class="ak-d-code-err" x="42" y="274">error[E0599]: rejected at cargo check</text>
+    <text class="ak-d-micro" x="42" y="294">
+      no method named issue_token found for Engine&lt;Missing, Missing&gt; — never a runtime panic
+    </text>
+  </svg>
+  <figcaption>
+    Each slot of <code>Engine&lt;S, T&gt;</code> moves from <code>Missing</code> to <code>Configured</code> only after you supply the matching dependency.
+  </figcaption>
+</figure>

@@ -17,11 +17,11 @@ review, diff and reload, instead of in `if role == "admin"` branches scattered a
 
 ```toml
 [dependencies]
-authkestra = { version = "0.15", features = ["policy"] }
+authkestra = { version = "0.16", features = ["policy"] }
 # Required when wiring PolicyGuard in Axum / Actix route handlers:
-authkestra-resource = { version = "0.15", features = ["policy"] }
+authkestra-resource = { version = "0.16", features = ["policy"] }
 # or the policy crate on its own:
-authkestra-policy = "0.15"
+authkestra-policy = "0.16"
 ```
 
 ## The one rule: the engine never touches your database
@@ -50,8 +50,8 @@ impl ResourceLoader for PostgresLoader {
 }
 ```
 
-This is the same database-agnosticism rule as `UserStore` and `SessionStore`: Authkestra never
-assumes your schema.
+This is the same database-agnosticism rule as `SessionStore` and `KvStore`: Authkestra has no
+user table and never assumes your schema.
 
 ## Evaluating a request
 
