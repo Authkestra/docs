@@ -50,7 +50,7 @@ cargo run
 
 ### `ak add [items...]`
 
-Adds auth methods, stores, or capabilities to an existing project and prints the exact `cargo add` commands, required `.env` variables, and wiring snippet. It auto-detects `axum`, `actix-web`, or engine-only from `Cargo.toml` dependencies (including workspace and target dependencies).
+Adds auth methods, stores, or capabilities to an existing project and prints the exact `cargo add` commands, required `.env` variables, and wiring snippet. It auto-detects `axum`, `actix-web`, or engine-only by reading `Cargo.toml` in `--dir` (including `[workspace.dependencies]` and target dependencies defined in that file). If a workspace member inherits `authkestra` features (`axum` or `actix`) from a parent workspace manifest without declaring them in the member's `Cargo.toml`, `ak add` falls back to engine-only; pass `--framework axum` (or `--framework actix`) in that case.
 
 ```sh
 # Interactive selection
