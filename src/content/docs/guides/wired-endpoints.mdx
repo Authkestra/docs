@@ -5,7 +5,7 @@ description: Automatic and manual route wiring for OAuth2 login, callback, and l
 
 import StatelessOAuthDiagram from '../../../components/diagrams/StatelessOAuthDiagram.astro';
 
-When you mount an OAuth2 or OIDC provider, your app needs login and callback endpoints (plus logout when using server-side sessions). The diagram below shows the encrypted-cookie handshake shared by both session and stateless routers.
+When you mount an OAuth2 or OIDC provider, your app needs login and callback endpoints (plus logout when using server-side sessions). Both session and stateless routers share the same encrypted-cookie handshake.
 
 <StatelessOAuthDiagram />
 

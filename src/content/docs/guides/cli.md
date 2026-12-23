@@ -3,7 +3,7 @@ title: CLI (ak)
 description: Scaffold Authkestra projects, resolve Cargo feature flags, and add auth methods interactively with ak.
 ---
 
-`ak` (`authkestra-cli`) is the command-line scaffolder and feature configurator for Authkestra. It writes modular `src/auth/` wiring, `.env.example`, and the exact Cargo features directly into your repository.
+`ak` (`authkestra-cli`) is the command-line scaffolder and feature configurator for Authkestra. In `v0.16.3`, it writes `src/auth.rs`, `.env.example`, and the exact Cargo features directly into your repository.
 
 ```sh
 cargo install authkestra-cli
@@ -15,7 +15,7 @@ cargo install --git https://github.com/Authkestra/authkestra authkestra-cli --lo
 
 ### `ak init`
 
-Adds `src/auth/` modules (`mod.rs`, `config.rs`, `store.rs`, plus `routes.rs` when `--framework` is not `none`) and `.env.example` to an existing Rust project. When run in an interactive terminal with no flags, it opens a guided TUI wizard with `Backspace` back-navigation across up to 7 steps (skipping `CargoInit` if `Cargo.toml` already exists and `GitInit` if already inside a Git repository):
+Adds `src/auth.rs` and `.env.example` to an existing Rust project. When run in an interactive terminal with no flags, it opens a guided TUI wizard with `Backspace` back-navigation across up to 7 steps (skipping `CargoInit` if `Cargo.toml` already exists and `GitInit` if already inside a Git repository):
 
 ```text
 [1] Cargo init?              (only when Cargo.toml is missing)
@@ -39,7 +39,7 @@ Use `--dry-run` to preview planned files without writing, `--dir <path>` to targ
 
 ### `ak new <name>`
 
-Scaffolds a full runnable Cargo project (`Cargo.toml`, `src/main.rs`, `src/auth/{mod,config,store,routes}.rs`, `.env.example`, `README.md`):
+Scaffolds a full runnable Cargo project (`Cargo.toml`, `src/main.rs`, `src/auth.rs`, `.env.example`, `README.md`):
 
 ```sh
 ak new my-app --framework actix --mode sessions --store sqlite --auth google --cap mcp
@@ -73,9 +73,7 @@ ak features --framework actix --mode sessions --store redis --auth google --cap 
 
 - **`actix`** automatically adds `macros` so `#[derive(ActixState)]` compiles.
 - **`mcp`** with a non-memory store (`redis`, `postgres`, `sqlite`, `mysql`) automatically adds `memory` for `McpRouter`'s ephemeral step-up challenge and execution stores.
-- **`policy`** automatically adds `resource` so `PolicyGuard` and `AuthPolicyGuard` resolve under `authkestra::resource`.
 - **`op` + SQL backend** emits a companion `cargo add authkestra-store-sqlx --features <driver>` command.
-- **`ssf`** emits a companion `cargo add jsonwebtoken --features rust_crypto` command.
 
 ## Flag reference
 

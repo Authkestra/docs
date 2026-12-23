@@ -17,7 +17,7 @@ It does not ship a user table, an admin dashboard, or a SAML 2.0 server. Your ap
 <CardGrid>
 	<LinkCard
 		title="Scaffold with ak CLI"
-		description="Generate src/auth/ modules, .env.example, and exact Cargo features interactively with ak init or ak new."
+		description="Generate src/auth.rs, .env.example, and exact Cargo features interactively with ak init or ak new."
 		href="/guides/cli/"
 	/>
 	<LinkCard
@@ -26,14 +26,24 @@ It does not ship a user table, an admin dashboard, or a SAML 2.0 server. Your ap
 		href="/guides/quickstart/"
 	/>
 	<LinkCard
-		title="Protect an API or MCP Server"
-		description="Verify Bearer, DPoP, and mTLS tokens with Resource Server guards, Cedar policies, and human-approved AI agent tools."
+		title="Protect an API (Resource Server)"
+		description="Validate Bearer, DPoP, and mTLS tokens with multi-issuer JWKS, RFC 9470 step-up, and Cedar policies."
+		href="/advanced/resource-server/"
+	/>
+	<LinkCard
+		title="Gate AI Agent & MCP Tools"
+		description="Enforce three-tier MCP tool security, RFC 8785 JCS parameter binding, and encrypted downstream token vaults."
 		href="/guides/ai-agents/"
 	/>
 	<LinkCard
 		title="Run an OpenID Provider (OP)"
 		description="Serve discovery, JWKS, Authorization Code, Device Flow, and RFC 8693 Token Exchange with SQLx storage."
 		href="/advanced/op-server/"
+	/>
+	<LinkCard
+		title="Choose a Storage Backend"
+		description="Use built-in Memory, Redis, or SQLx stores, or implement the storage traits against your own database."
+		href="/storage/overview/"
 	/>
 </CardGrid>
 

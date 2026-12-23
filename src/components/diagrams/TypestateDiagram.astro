@@ -54,70 +54,40 @@
 
     <!-- Initial state -->
     <rect x="24" y="96" width="194" height="72" rx="10" fill="hsl(var(--background))" stroke="hsl(var(--input))" stroke-width="1.25" />
-    <text x="121" y="122" text-anchor="middle" font-size="11.5" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">
-      Authkestra::builder()
-    </text>
-    <text x="121" y="144" text-anchor="middle" font-size="11" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))">
-      Engine&lt;Missing, Missing&gt;
-    </text>
+    <text class="ak-d-code-title" x="121" y="122" text-anchor="middle">Authkestra::builder()</text>
+    <text class="ak-d-code-muted" x="121" y="144" text-anchor="middle">Engine&lt;Missing, Missing&gt;</text>
 
     <!-- Transition arrows to AkWebAppEngine & AkApiEngine -->
-    <path d="M 218 118 L 320 68" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-ts-arrow)" />
-    <text x="245" y="79" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))" transform="rotate(-25 245 79)">
-      .session_store(s)
-    </text>
+    <path d="M 218 118 L 312 68" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-ts-arrow)" />
+    <text class="ak-d-code-muted" x="234" y="82" transform="rotate(-27 234 82)">.session_store(s)</text>
 
-    <path d="M 218 146 L 320 194" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-ts-arrow)" />
-    <text x="234" y="186" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))" transform="rotate(24 234 186)">
-      .jwt_secret(k)?
-    </text>
+    <path d="M 218 146 L 312 194" fill="none" stroke="hsl(var(--muted-foreground))" stroke-width="1.25" marker-end="url(#ak-ts-arrow)" />
+    <text class="ak-d-code-muted" x="230" y="185" transform="rotate(27 230 185)">.jwt_secret(k)?</text>
 
     <!-- Branch 1: AkWebAppEngine -->
-    <rect x="324" y="28" width="218" height="78" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" stroke-width="1.25" />
-    <text x="433" y="52" text-anchor="middle" font-size="12.5" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">
-      AkWebAppEngine
-    </text>
-    <text x="433" y="71" text-anchor="middle" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))">
-      Engine&lt;Configured, Missing&gt;
-    </text>
-    <text x="433" y="92" text-anchor="middle" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--ak-green-400))">
-      axum_router() · AuthSession
-    </text>
+    <rect x="316" y="28" width="218" height="78" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" stroke-width="1.25" />
+    <text class="ak-d-code-title" x="425" y="52" text-anchor="middle">AkWebAppEngine</text>
+    <text class="ak-d-code-muted" x="425" y="71" text-anchor="middle">Engine&lt;Configured, Missing&gt;</text>
+    <text class="ak-d-code-ok" x="425" y="92" text-anchor="middle">axum_router() · AuthSession</text>
 
     <!-- Branch 2: AkApiEngine -->
-    <rect x="324" y="156" width="218" height="78" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" stroke-width="1.25" />
-    <text x="433" y="180" text-anchor="middle" font-size="12.5" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">
-      AkApiEngine
-    </text>
-    <text x="433" y="199" text-anchor="middle" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))">
-      Engine&lt;Missing, Configured&gt;
-    </text>
-    <text x="433" y="220" text-anchor="middle" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--ak-green-400))">
-      issue_token() · AuthToken
-    </text>
+    <rect x="316" y="156" width="218" height="78" rx="10" fill="hsl(var(--card))" stroke="hsl(var(--border))" stroke-width="1.25" />
+    <text class="ak-d-code-title" x="425" y="180" text-anchor="middle">AkApiEngine</text>
+    <text class="ak-d-code-muted" x="425" y="199" text-anchor="middle">Engine&lt;Missing, Configured&gt;</text>
+    <text class="ak-d-code-ok" x="425" y="220" text-anchor="middle">issue_token() · AuthToken</text>
 
     <!-- Arrows to AkEngine (single rust accent node) -->
-    <path d="M 542 68 L 604 114" fill="none" stroke="hsl(var(--ak-rust-500))" stroke-width="1.25" marker-end="url(#ak-ts-arrow-rust)" />
-    <text x="546" y="74" font-size="9.5" font-family="var(--ak-font-mono)" fill="hsl(var(--primary-accent))">
-      +.jwt_secret?
-    </text>
+    <path d="M 534 68 L 594 114" fill="none" stroke="hsl(var(--ak-rust-500))" stroke-width="1.25" marker-end="url(#ak-ts-arrow-rust)" />
+    <text class="ak-d-code-accent" x="538" y="66">+.jwt_secret?</text>
 
-    <path d="M 542 194 L 604 148" fill="none" stroke="hsl(var(--ak-rust-500))" stroke-width="1.25" marker-end="url(#ak-ts-arrow-rust)" />
-    <text x="544" y="196" font-size="9.5" font-family="var(--ak-font-mono)" fill="hsl(var(--primary-accent))">
-      +.session_store
-    </text>
+    <path d="M 534 194 L 594 148" fill="none" stroke="hsl(var(--ak-rust-500))" stroke-width="1.25" marker-end="url(#ak-ts-arrow-rust)" />
+    <text class="ak-d-code-accent" x="538" y="206">+.session_store</text>
 
     <!-- Converged: AkEngine -->
-    <rect x="608" y="92" width="188" height="82" rx="10" fill="hsl(var(--ak-rust-950))" stroke="hsl(var(--ak-rust-500))" stroke-width="1.5" />
-    <text x="702" y="117" text-anchor="middle" font-size="13" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--foreground))">
-      AkEngine
-    </text>
-    <text x="702" y="137" text-anchor="middle" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--primary-accent))">
-      Engine&lt;Configured, Configured&gt;
-    </text>
-    <text x="702" y="159" text-anchor="middle" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--muted-foreground))">
-      Sessions + Tokens unlocked
-    </text>
+    <rect x="598" y="92" width="206" height="82" rx="10" fill="hsl(var(--ak-rust-950))" stroke="hsl(var(--ak-rust-500))" stroke-width="1.5" />
+    <text class="ak-d-code-title" x="701" y="117" text-anchor="middle">AkEngine</text>
+    <text class="ak-d-code-accent" x="701" y="137" text-anchor="middle">Engine&lt;Configured, Configured&gt;</text>
+    <text class="ak-d-code-muted" x="701" y="159" text-anchor="middle">Sessions + Tokens unlocked</text>
 
     <!-- Compile-time rejection callout -->
     <line
@@ -130,14 +100,12 @@
       stroke-dasharray="4 4"
       marker-end="url(#ak-ts-arrow-rose)"
     />
-    <text x="131" y="216" font-size="10.5" font-family="var(--ak-font-mono)" fill="hsl(var(--ak-rose-400))">
-      call issue_token()
-    </text>
+    <text class="ak-d-code-err" x="131" y="216">call issue_token()</text>
 
     <rect
       x="24"
       y="252"
-      width="518"
+      width="560"
       height="54"
       rx="8"
       fill="hsl(var(--background))"
@@ -145,10 +113,8 @@
       stroke-width="1.25"
       stroke-dasharray="5 4"
     />
-    <text x="42" y="274" font-size="11.5" font-weight="600" font-family="var(--ak-font-mono)" fill="hsl(var(--ak-rose-400))">
-      error[E0599]: rejected at cargo check
-    </text>
-    <text x="42" y="294" font-size="11" fill="hsl(var(--muted-foreground))">
+    <text class="ak-d-code-err" x="42" y="274">error[E0599]: rejected at cargo check</text>
+    <text class="ak-d-micro" x="42" y="294">
       no method named issue_token found for Engine&lt;Missing, Missing&gt; — never a runtime panic
     </text>
   </svg>

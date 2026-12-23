@@ -254,6 +254,92 @@ figure.ak-diagram figcaption {
   line-height: 1.5;
 }
 
+/* Shared SVG diagram typography backed by canonical tokens.css roles */
+figure.ak-diagram .ak-d-eyebrow {
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--ak-tracking-wide);
+  fill: hsl(var(--muted-foreground));
+}
+
+figure.ak-diagram .ak-d-title {
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-text-xs);
+  font-weight: 600;
+  fill: hsl(var(--foreground));
+}
+
+figure.ak-diagram .ak-d-label {
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-text-xs);
+  font-weight: 400;
+  fill: hsl(var(--muted-foreground));
+}
+
+figure.ak-diagram .ak-d-micro {
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-text-2xs);
+  font-weight: 400;
+  fill: hsl(var(--muted-foreground));
+}
+
+figure.ak-diagram .ak-d-accent {
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-text-2xs);
+  font-weight: 500;
+  fill: hsl(var(--primary-accent));
+}
+
+figure.ak-diagram .ak-d-ok {
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-text-2xs);
+  font-weight: 500;
+  fill: hsl(var(--ak-green-400));
+}
+
+figure.ak-diagram .ak-d-code {
+  font-family: var(--ak-font-mono);
+  font-size: var(--ak-text-2xs);
+  font-weight: 400;
+  fill: hsl(var(--foreground));
+}
+
+figure.ak-diagram .ak-d-code-title {
+  font-family: var(--ak-font-mono);
+  font-size: var(--ak-text-xs);
+  font-weight: 600;
+  fill: hsl(var(--foreground));
+}
+
+figure.ak-diagram .ak-d-code-muted {
+  font-family: var(--ak-font-mono);
+  font-size: var(--ak-text-2xs);
+  font-weight: 400;
+  fill: hsl(var(--muted-foreground));
+}
+
+figure.ak-diagram .ak-d-code-accent {
+  font-family: var(--ak-font-mono);
+  font-size: var(--ak-text-2xs);
+  font-weight: 500;
+  fill: hsl(var(--primary-accent));
+}
+
+figure.ak-diagram .ak-d-code-ok {
+  font-family: var(--ak-font-mono);
+  font-size: var(--ak-text-2xs);
+  font-weight: 500;
+  fill: hsl(var(--ak-green-400));
+}
+
+figure.ak-diagram .ak-d-code-err {
+  font-family: var(--ak-font-mono);
+  font-size: var(--ak-text-2xs);
+  font-weight: 600;
+  fill: hsl(var(--ak-rose-400));
+}
+
 /* Collapsible legacy migration blocks */
 .sl-markdown-content details {
   margin: 1.25rem 0;

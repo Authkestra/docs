@@ -3,7 +3,7 @@ title: AI Coding Tools (llms.txt & Skills)
 description: Connect Claude Code, Cursor, and Windsurf to Authkestra v0.16 using llms.txt, llms-full.txt, and the official skills pack.
 ---
 
-Because `Authkestra::builder()` uses the [Typestate Builder Pattern](/concepts/typestate-builder/), missing stores, wrong adapter traits, and unvalidated JWT secrets fail at `cargo check` instead of shipping silent auth bugs. Pairing that compiler feedback with machine-readable docs keeps coding assistants aligned with `authkestra` `v0.16.3`.
+Because `Authkestra::builder()` uses the [Typestate Builder Pattern](/concepts/typestate-builder/), missing stores, missing token-manager configuration, and wrong adapter traits fail at `cargo check` instead of shipping silent wiring bugs (while invalid runtime inputs such as an empty JWT secret return `Result` errors via `.jwt_secret(&secret)?`). Pairing those checks with machine-readable docs keeps coding assistants aligned with `authkestra` `v0.16.3`.
 
 ## `llms.txt` and `llms-full.txt`
 

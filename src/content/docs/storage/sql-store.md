@@ -12,7 +12,8 @@ Authkestra ships three SQLx-backed stores across PostgreSQL, MySQL, and SQLite. 
 ```toml
 [dependencies]
 authkestra = { version = "0.16", features = ["sql-postgres", "webauthn", "totp"] }
-# or sql-mysql, sql-sqlite
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres"] }
+# or sql-mysql / mysql, sql-sqlite / sqlite
 ```
 
 ```rust
@@ -35,6 +36,7 @@ Added in `v0.16.1`, `SqlxReplayStore` lives in `authkestra-store-sqlx` behind th
 ```toml
 [dependencies]
 authkestra-store-sqlx = { version = "0.16", features = ["devsig", "postgres"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres"] }
 # or mysql, sqlite
 ```
 
@@ -42,11 +44,11 @@ authkestra-store-sqlx = { version = "0.16", features = ["devsig", "postgres"] }
 use authkestra_store_sqlx::SqlxReplayStore;
 use std::sync::Arc;
 
-let replay_store = SqlxReplayStore::<sqlx::Postgres>::new(pool.clone());
+let replay_store = Arc::new(SqlxReplayStore::<sqlx::Postgres>::new(pool.clone()));
 replay_store.migrate().await?;
 
-// Pass Arc::new(replay_store) to DevSig::builder().replay_store(...)
-// Periodically prune expired rows:
+// Pass Arc::clone(&replay_store) to DevSig::builder().replay_store(...)
+// so you keep a handle for periodic pruning:
 let deleted: u64 = replay_store.cleanup_expired().await?;
 ```
 
@@ -57,6 +59,7 @@ let deleted: u64 = replay_store.cleanup_expired().await?;
 ```toml
 [dependencies]
 authkestra-store-sqlx = { version = "0.16", features = ["postgres"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres"] }
 # or mysql, sqlite
 ```
 
