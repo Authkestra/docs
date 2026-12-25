@@ -9,7 +9,7 @@ This page separates what ships today in `v0.17` from what belongs on the multi-y
 
 ## Shipped in v0.17
 
-Everything below is already in the workspace behind opt-in Cargo features:
+Everything below is already in the workspace (some capabilities require opt-in Cargo features, and the `ak` CLI is a separate executable):
 
 - **OAuth 2.1 and embedded OpenID Provider**: Authorization Code with PKCE, Client Credentials (`private_key_jwt`, RFC 7523), Device Flow (RFC 8628), RFC 8693 Token Exchange, background-cached OIDC discovery, and stateless encrypted-cookie OAuth handshakes (`ak_state`).
 - **Passwordless and MFA primitives**: Passkeys (WebAuthn), TOTP (RFC 6238) with atomic replay rejection, single-use magic links, email/SMS OTP with atomic attempt budgets, NIST SP 800-63B recovery codes, and method-agnostic re-proof gating (`ReproofRequirement`).
@@ -23,7 +23,7 @@ Everything below is already in the workspace behind opt-in Cargo features:
 
 ### 1. Post-quantum crypto-agility (protocol layer)
 
-Authkestra builds on dedicated primitive crates (`RustCrypto` `ml-dsa`/`ml-kem`, `libcrux`, and `aws-lc-rs`) instead of re-implementing low-level lattice math. The goal here sits at the protocol layer: algorithm-agile token signing (ML-DSA JWT/JOSE/COSE `AKP` per RFC 9964) and post-quantum WebAuthn once upstream specifications settle.
+Authkestra plans to rely on dedicated primitive crates (such as `RustCrypto` `ml-dsa`/`ml-kem`, `libcrux`, or `aws-lc-rs`) instead of re-implementing low-level lattice math. The goal here sits at the protocol layer: algorithm-agile token signing (ML-DSA JWT/JOSE/COSE `AKP` per RFC 9964) and post-quantum WebAuthn once upstream specifications settle.
 
 Current upstream status matters. WebAuthn Level 3 reached W3C Recommendation without post-quantum algorithms, no browser or hardware authenticator emits ML-DSA WebAuthn credentials yet, and `webauthn-rs` currently has no ML-DSA extension point while migrating to `crypto-glue`. Authkestra tracks those upstream milestones rather than inventing a proprietary wire format.
 
@@ -41,7 +41,7 @@ Building on shipped SD-JWT support, the roadmap covers W3C Verifiable Credential
 
 ### 5. AI agent authorization
 
-`authkestra-mcp` already guards tool calls with DPoP/mTLS scopes and JCS-bound human approval. Planned additions follow evolving OAuth 2.1 and MCP specifications: Rich Authorization Requests (RFC 9396) for per-task least privilege, multi-hop identity chaining across delegated agents, and tighter Cedar policy integration.
+`authkestra-mcp` already guards tool calls with scope checks on middleware-verified identities and JCS-bound human approval (sender-constraining with DPoP or mTLS is opt-in in the authentication middleware). Planned additions follow evolving OAuth 2.1 and MCP specifications: Rich Authorization Requests (RFC 9396) for per-task least privilege, multi-hop identity chaining across delegated agents, and tighter Cedar policy integration.
 
 ### 6. High-assurance legacy migration engine (SAML and password hashes)
 
