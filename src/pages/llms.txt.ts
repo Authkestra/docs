@@ -30,6 +30,7 @@ const LLMS_TXT = `# Authkestra (v0.16)
 
 - [Introduction](https://docs.authkestra.com/): Overview of the embedded Rust identity engine.
 - [Architecture](https://docs.authkestra.com/concepts/architecture/): The three-layer design (Engine, Extensions, Adapters).
+- [Protocol Roadmap](https://docs.authkestra.com/concepts/roadmap/): Shipped \`v0.17\` primitives and five-year protocol track (post-quantum crypto-agility, GNAP, verifiable credentials, continuous trust, and live-tested legacy migration).
 - [Typestate Builder Pattern](https://docs.authkestra.com/concepts/typestate-builder/): Compile-time guarantees with \`Engine<S, T>\`, \`AkWebAppEngine\`, \`AkApiEngine\`, and \`AkEngine\`.
 - [Quickstart](https://docs.authkestra.com/guides/quickstart/): Working GitHub OAuth2 login in Axum and Actix-web.
 - [Framework Integration](https://docs.authkestra.com/guides/framework-integration/): \`AuthSession\`, \`AuthToken\`, \`AxumExt\`, \`AxumStatelessExt\`, \`ActixExt\`, and \`ActixStatelessExt\`.

@@ -35,6 +35,7 @@ export default defineConfig({
 						{ label: 'CLI (ak)', slug: 'guides/cli', badge: { text: 'New', variant: 'tip' } },
 						{ label: 'Quickstart', slug: 'guides/quickstart' },
 						{ label: 'Architecture', slug: 'concepts/architecture' },
+						{ label: 'Protocol Roadmap', slug: 'concepts/roadmap' },
 						{ label: 'Typestate Builder', slug: 'concepts/typestate-builder' },
 						{ label: 'Framework Integration', slug: 'guides/framework-integration' },
 						{ label: 'Wired Endpoints', slug: 'guides/wired-endpoints' },
