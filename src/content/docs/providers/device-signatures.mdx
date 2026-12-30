@@ -29,7 +29,7 @@ The easiest way to use `authkestra-devsig` is via the official web framework int
 
 ### 1. Building the Verifier State (Profile v1)
 
-To start, construct the `DevSig` configuration state using the unified typestate builder. `VerifierConfig::profile_v1` configures the standard device-signature profile v1 defaults (`ES256`/`EdDSA`, `RECOMMENDED_CLOCK_SKEW`, `MAX_SIGNATURE_LIFETIME`), alongside an `IssuerJwks` cache and a `ReplayStore`:
+To start, construct the `DevSig` configuration state using `DevSig::builder()` (which enforces `.replay_store(...)` at compile time and requires `.config(...)` and `.jwks(...)` before `.build()`). `VerifierConfig::profile_v1` configures the standard device-signature profile v1 defaults (`ES256`/`EdDSA`, `RECOMMENDED_CLOCK_SKEW`, `MAX_SIGNATURE_LIFETIME`), alongside an `IssuerJwks` cache and a `ReplayStore`:
 
 ```rust
 use authkestra_devsig::{DevSig, InMemoryReplayStore, IssuerJwks, ReplayStore, VerifierConfig};

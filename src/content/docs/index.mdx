@@ -8,7 +8,7 @@ import ArchitectureDiagram from '../../components/diagrams/ArchitectureDiagram.a
 
 Authkestra is a Rust library that runs authentication and authorization inside your own application binary. Instead of deploying Keycloak or paying for a hosted identity service, you wire OAuth2, OIDC, passkeys, Cedar policies, and MCP tool guards directly into your Axum or Actix-web router via Cargo features.
 
-It does not ship a user table, an admin dashboard, or a SAML 2.0 server. Your application keeps owning user records and database migrations; Authkestra defines the protocol traits (`SessionStore`, `KvStore`, `CredentialStore`, `OpStore`) and enforces valid wiring at compile time through `Authkestra::builder()`. If you need a turnkey admin console or workforce SSO across multiple languages, run Keycloak, Zitadel, or Ory and connect Authkestra to it over OIDC.
+It does not ship a user table, an admin dashboard, or a SAML 2.0 server. Your application keeps owning user records and database migrations; Authkestra defines the protocol traits (`SessionStore`, `KvStore`, `CredentialStore`, `OpStore`) and tracks session-store and token-manager wiring in `Engine<S, T>` through `Authkestra::builder()`. If you need a turnkey admin console or workforce SSO across multiple languages, run Keycloak, Zitadel, or Ory and connect Authkestra to it over OIDC.
 
 <ArchitectureDiagram />
 
