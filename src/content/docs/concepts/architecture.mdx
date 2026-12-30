@@ -36,7 +36,7 @@ Feature-gated crates plug into the core traits without bloating services that do
 
 ## Design rules
 
-1. **Compile-time wiring:** `Authkestra::builder()` uses Rust typestates so missing session stores or token managers fail during `cargo check` instead of panicking in production. See [Typestate Builder](/concepts/typestate-builder/).
+1. **Typestate session and token wiring:** `Authkestra::builder()` tracks the session store and token manager in `Engine<S, T>` so calling `create_session()`, `issue_token()`, or mismatched Axum extractors without them fails during `cargo check`. See [Typestate Builder](/concepts/typestate-builder/).
 2. **Stateless OAuth handshakes:** OAuth `state`, `nonce`, and PKCE verifiers live inside AES-256-GCM encrypted cookies (`ak_state`), removing handshake writes from your database.
 3. **No user table:** Authkestra stores protocol state behind `KvStore`, `SessionStore`, `CredentialStore`, and `OpStore`. Your application owns account tables and migrations directly.
 4. **Trait objects for I/O paths:** Dynamic dispatch (`Arc<dyn Trait>` / `Box<dyn Trait>`) keeps compile times manageable when combining multiple providers and stores.

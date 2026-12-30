@@ -1,11 +1,11 @@
 ---
 title: Typestate Builder Pattern
-description: How Engine<S, T> encodes required dependencies in the Rust type system.
+description: How Engine<S, T> encodes session-store and token-manager dependencies in the Rust type system.
 ---
 
 import TypestateDiagram from '../../../components/diagrams/TypestateDiagram.astro';
 
-`Authkestra::builder()` encodes required configuration in the type system so invalid auth wiring fails at `cargo check` instead of failing at runtime.
+`Authkestra::builder()` tracks the session store (`S`) and token manager (`T`) in the type system so calling session or token APIs without configuring them fails at `cargo check`.
 
 :::tip[Authkestra is an alias]
 In the `authkestra` facade crate, `Authkestra` is a type alias for `authkestra_engine::Engine`. `Authkestra::builder()` and `Engine::builder()` are identical.
@@ -71,3 +71,8 @@ note: the method is implemented for
 ```
 
 In `v0.16+`, `.jwt_secret(&secret)` returns `Result<..., AuthError>` because `jsonwebtoken 12` rejects empty HMAC keys. Chain `?` before `.build()` to transition `T` to `Configured<Arc<TokenManager>>`.
+
+## Scope of compile-time checks
+
+- **Checked at compile time:** `Engine<S, T>` session and token methods (`create_session()`, `session_store()`, `issue_token()`, `token_manager()`), Axum `FromRef` bounds for `AuthSession`, `AuthToken`, `axum_router()`, and `axum_router_stateless()` when using `#[derive(AxumState)]`, Actix `actix_scope()` and `actix_scope_stateless()` bounds, `OpBuilder` engine and store requirements, and the `DevSigBuilder` replay-store requirement.
+- **Checked at runtime:** registered OAuth providers (`HashMap`), registered local auth and MFA methods (`HashMap`), empty JWT secrets (`.jwt_secret(&secret)?` returns `Result`), Axum middleware layers such as `CookieManagerLayer`, Actix `FromRequest` extractor `app_data` lookups, `OpBuilder::config(...)`, and `DevSigBuilder::config(...)` / `.jwks(...)`.
